@@ -1,0 +1,31 @@
+{
+  "name": "webgpu-doom-native",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-2.0-only",
+  "description": "Standalone native macOS ARM64 WebGPU-DOOM app compiled AOT via Porffor into a chromeless, coverage-pruned Gecko shell (zero JS execution).",
+  "scripts": {
+    "build:native": "./native/build-gecko.sh --target doom",
+    "build:native:triangle": "./native/build-gecko.sh --target triangle",
+    "build:native:cov": "./native/scripts/build-gecko-coverage.sh",
+    "native:coverage": "./native/scripts/collect-gecko-coverage.sh",
+    "build:native:pruned": "./native/scripts/build-gecko-pruned.sh --mode trap",
+    "build:native:pruned:diag": "./native/scripts/build-gecko-pruned.sh --mode diag",
+    "build:native:pruned:audit": "./native/scripts/build-gecko-pruned.sh --mode audit",
+    "start:native": "./native/launch-gecko.sh",
+    "start:native:pruned": "WEBGPU_DOOM_APP_BUNDLE=\"$HOME/src/mozilla-firefox+firefox/obj-webgpu-doom-pruned/dist/WebGPU-DOOM.app\" ./native/launch-gecko.sh",
+    "verify:native": "node native/scripts/verify-gecko-doom.mjs",
+    "verify:native:pruned": "node native/scripts/verify-gecko-doom.mjs --app \"$HOME/src/mozilla-firefox+firefox/obj-webgpu-doom-pruned/dist/WebGPU-DOOM.app/Contents/MacOS/firefox\"",
+    "verify:native:triangle": "node native/scripts/verify-gecko-triangle.mjs",
+    "test:native:coverage": "node native/scripts/run-coverage-suite.mjs",
+    "test:native:coverage:pruned": "node native/scripts/run-coverage-suite.mjs --app \"$HOME/src/mozilla-firefox+firefox/obj-webgpu-doom-pruned/dist/WebGPU-DOOM.app/Contents/MacOS/firefox\" --include-standalone"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.60",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.53.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,11 @@
+certutil	211440
+libEGL.dylib	483696
+libGLESv2.dylib	48343440
+libmozinference.dylib	21426208
+libonnxruntime.dylib	12336080
+media-plugin-helper.app	165767
+nmhproxy	1054320
+pingsender	345872
+pk12util	98976
+security-module-helper.app	165779
+xpcshell	164112

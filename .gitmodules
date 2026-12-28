@@ -1,0 +1,3 @@
+[submodule "WebGPU-DOOM"]
+	path = WebGPU-DOOM
+	url = https://github.com/greggman/WebGPU-DOOM.git

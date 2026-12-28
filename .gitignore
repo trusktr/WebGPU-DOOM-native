@@ -1,0 +1,22 @@
+node_modules/
+dist/
+release/
+.DS_Store
+._*
+test-results/
+/.claude
+
+# Native Porffor + Gecko build outputs & release archives (never commit)
+native/build/
+native/.cache/
+*.o
+*.a
+*.dylib
+*.profraw
+*.profdata
+*.app/
+*.dmg
+*.zip
+*.tar.gz
+__pycache__/
+obj-*/

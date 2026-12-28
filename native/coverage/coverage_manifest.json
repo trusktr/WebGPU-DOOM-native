@@ -1,0 +1,1920 @@
+{
+  "profdata_path": "/private/tmp/gecko-cov/analysis/merged.profdata",
+  "profdata_summary": {
+    "Instrumentation level": "IR  entry_first = 0  instrument_loop_entries = 0",
+    "Functions shown": "1976653",
+    "Total functions": "1976653",
+    "Maximum function count": "285474816",
+    "Maximum internal block count": "95373824",
+    "Total number of blocks": "3837656",
+    "Total count": "15995478909"
+  },
+  "irpgo_counts": {
+    "total_profiled_functions": 1976645,
+    "executed_functions": 385786,
+    "zero_coverage_functions": 1590859,
+    "clippable_zero_functions": 1590681,
+    "pct_zero_functions": 80.48
+  },
+  "xul_file_bytes": 226886944,
+  "xul_sections": {
+    "__TEXT": {
+      "total": 158203904,
+      "sections": {
+        "__text": 120528500,
+        "__stubs": 25260,
+        "__stub_helper": 25284,
+        "__const": 32026616,
+        "__cstring": 4333663,
+        "__literals": 122796,
+        "__ustring": 122116,
+        "__gcc_except_tab": 70632,
+        "__objc_methname": 43093,
+        "__objc_methlist": 8248,
+        "__unwind_info": 798288,
+        "__eh_frame": 71268
+      }
+    },
+    "__DATA_CONST": {
+      "total": 6127616,
+      "sections": {
+        "__got": 2776,
+        "__const": 6096928,
+        "__cfstring": 12224,
+        "__mod_init_func": 896,
+        "__objc_protolist": 256,
+        "__objc_classlist": 496,
+        "__objc_nlclslist": 8,
+        "__objc_catlist": 48,
+        "__objc_imageinfo": 8
+      }
+    },
+    "__DATA": {
+      "total": 2621440,
+      "sections": {
+        "__la_symbol_ptr": 16840,
+        "mozbuildid": 15,
+        "__thread_vars": 2400,
+        "__data": 1817104,
+        "__objc_selrefs": 21416,
+        "__objc_classrefs": 3112,
+        "__objc_const": 28904,
+        "__objc_data": 4960,
+        "__objc_ivar": 564,
+        "__objc_superrefs": 368,
+        "__objc_protorefs": 32,
+        "__thread_data": 4408,
+        "__thread_bss": 2057,
+        "__bss": 384848,
+        "__common": 320032
+      }
+    },
+    "__LINKEDIT": {
+      "total": 60654880,
+      "sections": {}
+    }
+  },
+  "xul_text_totals": {
+    "total_funcs": 382434,
+    "executed_funcs": 66487,
+    "zero_funcs": 307342,
+    "unprofiled_funcs": 8605,
+    "total_bytes": 120528500,
+    "executed_bytes": 22651016,
+    "zero_bytes": 93216648,
+    "unprofiled_bytes": 4660836
+  },
+  "top_level_subsystems": {
+    "dom": {
+      "total_funcs": 125298,
+      "executed_funcs": 14532,
+      "zero_funcs": 110766,
+      "unprofiled_funcs": 0,
+      "total_bytes": 39219304,
+      "executed_bytes": 4736504,
+      "zero_bytes": 34482800,
+      "unprofiled_bytes": 0
+    },
+    "rust": {
+      "total_funcs": 100975,
+      "executed_funcs": 18447,
+      "zero_funcs": 80142,
+      "unprofiled_funcs": 2386,
+      "total_bytes": 29384548,
+      "executed_bytes": 5633276,
+      "zero_bytes": 23412520,
+      "unprofiled_bytes": 338752
+    },
+    "gfx": {
+      "total_funcs": 25193,
+      "executed_funcs": 6521,
+      "zero_funcs": 18672,
+      "unprofiled_funcs": 0,
+      "total_bytes": 8990844,
+      "executed_bytes": 2236124,
+      "zero_bytes": 6754720,
+      "unprofiled_bytes": 0
+    },
+    "js": {
+      "total_funcs": 20952,
+      "executed_funcs": 7014,
+      "zero_funcs": 13938,
+      "unprofiled_funcs": 0,
+      "total_bytes": 8367780,
+      "executed_bytes": 2971184,
+      "zero_bytes": 5396596,
+      "unprofiled_bytes": 0
+    },
+    "netwerk": {
+      "total_funcs": 21234,
+      "executed_funcs": 3071,
+      "zero_funcs": 18163,
+      "unprofiled_funcs": 0,
+      "total_bytes": 4579452,
+      "executed_bytes": 843948,
+      "zero_bytes": 3735504,
+      "unprofiled_bytes": 0
+    },
+    "toolkit": {
+      "total_funcs": 14453,
+      "executed_funcs": 1958,
+      "zero_funcs": 12495,
+      "unprofiled_funcs": 0,
+      "total_bytes": 3819432,
+      "executed_bytes": 593288,
+      "zero_bytes": 3226144,
+      "unprofiled_bytes": 0
+    },
+    "layout": {
+      "total_funcs": 13785,
+      "executed_funcs": 4344,
+      "zero_funcs": 9441,
+      "unprofiled_funcs": 0,
+      "total_bytes": 4609296,
+      "executed_bytes": 1798832,
+      "zero_bytes": 2810464,
+      "unprofiled_bytes": 0
+    },
+    "security": {
+      "total_funcs": 6032,
+      "executed_funcs": 265,
+      "zero_funcs": 5672,
+      "unprofiled_funcs": 95,
+      "total_bytes": 1858152,
+      "executed_bytes": 126704,
+      "zero_bytes": 1692664,
+      "unprofiled_bytes": 38784
+    },
+    "media": {
+      "total_funcs": 4305,
+      "executed_funcs": 94,
+      "zero_funcs": 2890,
+      "unprofiled_funcs": 1321,
+      "total_bytes": 1863204,
+      "executed_bytes": 29284,
+      "zero_bytes": 1606236,
+      "unprofiled_bytes": 227684
+    },
+    "third_party": {
+      "total_funcs": 4042,
+      "executed_funcs": 190,
+      "zero_funcs": 3852,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1522404,
+      "executed_bytes": 52356,
+      "zero_bytes": 1470048,
+      "unprofiled_bytes": 0
+    },
+    "editor": {
+      "total_funcs": 3074,
+      "executed_funcs": 17,
+      "zero_funcs": 3057,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1418820,
+      "executed_bytes": 3904,
+      "zero_bytes": 1414916,
+      "unprofiled_bytes": 0
+    },
+    "other": {
+      "total_funcs": 4452,
+      "executed_funcs": 295,
+      "zero_funcs": 4153,
+      "unprofiled_funcs": 4,
+      "total_bytes": 1299292,
+      "executed_bytes": 83084,
+      "zero_bytes": 1183440,
+      "unprofiled_bytes": 32768
+    },
+    "widget": {
+      "total_funcs": 5187,
+      "executed_funcs": 1314,
+      "zero_funcs": 3873,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1308860,
+      "executed_bytes": 350664,
+      "zero_bytes": 958196,
+      "unprofiled_bytes": 0
+    },
+    "xpcom": {
+      "total_funcs": 7297,
+      "executed_funcs": 3035,
+      "zero_funcs": 3973,
+      "unprofiled_funcs": 289,
+      "total_bytes": 1630356,
+      "executed_bytes": 797476,
+      "zero_bytes": 821188,
+      "unprofiled_bytes": 11692
+    },
+    "modules": {
+      "total_funcs": 1431,
+      "executed_funcs": 414,
+      "zero_funcs": 1017,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1181940,
+      "executed_bytes": 467772,
+      "zero_bytes": 714168,
+      "unprofiled_bytes": 0
+    },
+    "image": {
+      "total_funcs": 3251,
+      "executed_funcs": 139,
+      "zero_funcs": 3112,
+      "unprofiled_funcs": 0,
+      "total_bytes": 681212,
+      "executed_bytes": 28976,
+      "zero_bytes": 652236,
+      "unprofiled_bytes": 0
+    },
+    "tools": {
+      "total_funcs": 1791,
+      "executed_funcs": 206,
+      "zero_funcs": 1585,
+      "unprofiled_funcs": 0,
+      "total_bytes": 676192,
+      "executed_bytes": 63944,
+      "zero_bytes": 612248,
+      "unprofiled_bytes": 0
+    },
+    "docshell": {
+      "total_funcs": 3068,
+      "executed_funcs": 1069,
+      "zero_funcs": 1999,
+      "unprofiled_funcs": 0,
+      "total_bytes": 803420,
+      "executed_bytes": 362324,
+      "zero_bytes": 441096,
+      "unprofiled_bytes": 0
+    },
+    "ipc": {
+      "total_funcs": 3286,
+      "executed_funcs": 1215,
+      "zero_funcs": 2071,
+      "unprofiled_funcs": 0,
+      "total_bytes": 829820,
+      "executed_bytes": 431032,
+      "zero_bytes": 398788,
+      "unprofiled_bytes": 0
+    },
+    "parser": {
+      "total_funcs": 1992,
+      "executed_funcs": 495,
+      "zero_funcs": 1497,
+      "unprofiled_funcs": 0,
+      "total_bytes": 752056,
+      "executed_bytes": 446340,
+      "zero_bytes": 305716,
+      "unprofiled_bytes": 0
+    },
+    "extensions": {
+      "total_funcs": 1559,
+      "executed_funcs": 214,
+      "zero_funcs": 1345,
+      "unprofiled_funcs": 0,
+      "total_bytes": 375784,
+      "executed_bytes": 73084,
+      "zero_bytes": 302700,
+      "unprofiled_bytes": 0
+    },
+    "intl": {
+      "total_funcs": 966,
+      "executed_funcs": 266,
+      "zero_funcs": 700,
+      "unprofiled_funcs": 0,
+      "total_bytes": 279880,
+      "executed_bytes": 71608,
+      "zero_bytes": 208272,
+      "unprofiled_bytes": 0
+    },
+    "uriloader": {
+      "total_funcs": 1104,
+      "executed_funcs": 265,
+      "zero_funcs": 839,
+      "unprofiled_funcs": 0,
+      "total_bytes": 226868,
+      "executed_bytes": 79256,
+      "zero_bytes": 147612,
+      "unprofiled_bytes": 0
+    },
+    "storage": {
+      "total_funcs": 959,
+      "executed_funcs": 254,
+      "zero_funcs": 705,
+      "unprofiled_funcs": 0,
+      "total_bytes": 157128,
+      "executed_bytes": 49312,
+      "zero_bytes": 107816,
+      "unprofiled_bytes": 0
+    },
+    "devtools": {
+      "total_funcs": 315,
+      "executed_funcs": 5,
+      "zero_funcs": 310,
+      "unprofiled_funcs": 0,
+      "total_bytes": 98272,
+      "executed_bytes": 384,
+      "zero_bytes": 97888,
+      "unprofiled_bytes": 0
+    },
+    "mozglue": {
+      "total_funcs": 251,
+      "executed_funcs": 69,
+      "zero_funcs": 182,
+      "unprofiled_funcs": 0,
+      "total_bytes": 155732,
+      "executed_bytes": 75264,
+      "zero_bytes": 80468,
+      "unprofiled_bytes": 0
+    },
+    "caps": {
+      "total_funcs": 424,
+      "executed_funcs": 175,
+      "zero_funcs": 249,
+      "unprofiled_funcs": 0,
+      "total_bytes": 97880,
+      "executed_bytes": 48176,
+      "zero_bytes": 49704,
+      "unprofiled_bytes": 0
+    },
+    "xpfe": {
+      "total_funcs": 439,
+      "executed_funcs": 190,
+      "zero_funcs": 249,
+      "unprofiled_funcs": 0,
+      "total_bytes": 82792,
+      "executed_bytes": 40628,
+      "zero_bytes": 42164,
+      "unprofiled_bytes": 0
+    },
+    "hal": {
+      "total_funcs": 255,
+      "executed_funcs": 104,
+      "zero_funcs": 151,
+      "unprofiled_funcs": 0,
+      "total_bytes": 62856,
+      "executed_bytes": 28680,
+      "zero_bytes": 34176,
+      "unprofiled_bytes": 0
+    },
+    "browser": {
+      "total_funcs": 75,
+      "executed_funcs": 2,
+      "zero_funcs": 73,
+      "unprofiled_funcs": 0,
+      "total_bytes": 16448,
+      "executed_bytes": 352,
+      "zero_bytes": 16096,
+      "unprofiled_bytes": 0
+    },
+    "services": {
+      "total_funcs": 38,
+      "executed_funcs": 1,
+      "zero_funcs": 37,
+      "unprofiled_funcs": 0,
+      "total_bytes": 10412,
+      "executed_bytes": 100,
+      "zero_bytes": 10312,
+      "unprofiled_bytes": 0
+    },
+    "other-licenses": {
+      "total_funcs": 24,
+      "executed_funcs": 0,
+      "zero_funcs": 24,
+      "unprofiled_funcs": 0,
+      "total_bytes": 10208,
+      "executed_bytes": 0,
+      "zero_bytes": 10208,
+      "unprofiled_bytes": 0
+    },
+    "startupcache": {
+      "total_funcs": 80,
+      "executed_funcs": 57,
+      "zero_funcs": 23,
+      "unprofiled_funcs": 0,
+      "total_bytes": 31264,
+      "executed_bytes": 23020,
+      "zero_bytes": 8244,
+      "unprofiled_bytes": 0
+    },
+    "dom/webgpu_doom": {
+      "total_funcs": 4750,
+      "executed_funcs": 186,
+      "zero_funcs": 54,
+      "unprofiled_funcs": 4510,
+      "total_bytes": 4100712,
+      "executed_bytes": 82444,
+      "zero_bytes": 7112,
+      "unprofiled_bytes": 4011156
+    },
+    "chrome": {
+      "total_funcs": 89,
+      "executed_funcs": 63,
+      "zero_funcs": 26,
+      "unprofiled_funcs": 0,
+      "total_bytes": 24320,
+      "executed_bytes": 20592,
+      "zero_bytes": 3728,
+      "unprofiled_bytes": 0
+    },
+    "memory": {
+      "total_funcs": 5,
+      "executed_funcs": 0,
+      "zero_funcs": 5,
+      "unprofiled_funcs": 0,
+      "total_bytes": 344,
+      "executed_bytes": 0,
+      "zero_bytes": 344,
+      "unprofiled_bytes": 0
+    },
+    "release": {
+      "total_funcs": 2,
+      "executed_funcs": 0,
+      "zero_funcs": 2,
+      "unprofiled_funcs": 0,
+      "total_bytes": 116,
+      "executed_bytes": 0,
+      "zero_bytes": 116,
+      "unprofiled_bytes": 0
+    },
+    "mfbt": {
+      "total_funcs": 1,
+      "executed_funcs": 1,
+      "zero_funcs": 0,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1100,
+      "executed_bytes": 1100,
+      "zero_bytes": 0,
+      "unprofiled_bytes": 0
+    }
+  },
+  "detailed_subsystems": {
+    "rust/gkrust": {
+      "total_funcs": 100975,
+      "executed_funcs": 18447,
+      "zero_funcs": 80142,
+      "unprofiled_funcs": 2386,
+      "total_bytes": 29384548,
+      "executed_bytes": 5633276,
+      "zero_bytes": 23412520,
+      "unprofiled_bytes": 338752
+    },
+    "dom/bindings": {
+      "total_funcs": 27122,
+      "executed_funcs": 2239,
+      "zero_funcs": 24883,
+      "unprofiled_funcs": 0,
+      "total_bytes": 11196420,
+      "executed_bytes": 858692,
+      "zero_bytes": 10337728,
+      "unprofiled_bytes": 0
+    },
+    "dom/media": {
+      "total_funcs": 25034,
+      "executed_funcs": 1339,
+      "zero_funcs": 23695,
+      "unprofiled_funcs": 0,
+      "total_bytes": 7279460,
+      "executed_bytes": 379604,
+      "zero_bytes": 6899856,
+      "unprofiled_bytes": 0
+    },
+    "js": {
+      "total_funcs": 20952,
+      "executed_funcs": 7014,
+      "zero_funcs": 13938,
+      "unprofiled_funcs": 0,
+      "total_bytes": 8367780,
+      "executed_bytes": 2971184,
+      "zero_bytes": 5396596,
+      "unprofiled_bytes": 0
+    },
+    "netwerk": {
+      "total_funcs": 21234,
+      "executed_funcs": 3071,
+      "zero_funcs": 18163,
+      "unprofiled_funcs": 0,
+      "total_bytes": 4579452,
+      "executed_bytes": 843948,
+      "zero_bytes": 3735504,
+      "unprofiled_bytes": 0
+    },
+    "toolkit/components": {
+      "total_funcs": 13600,
+      "executed_funcs": 1663,
+      "zero_funcs": 11937,
+      "unprofiled_funcs": 0,
+      "total_bytes": 3594272,
+      "executed_bytes": 502400,
+      "zero_bytes": 3091872,
+      "unprofiled_bytes": 0
+    },
+    "dom/canvas": {
+      "total_funcs": 4097,
+      "executed_funcs": 153,
+      "zero_funcs": 3944,
+      "unprofiled_funcs": 0,
+      "total_bytes": 3022436,
+      "executed_bytes": 47408,
+      "zero_bytes": 2975028,
+      "unprofiled_bytes": 0
+    },
+    "gfx/harfbuzz": {
+      "total_funcs": 3500,
+      "executed_funcs": 490,
+      "zero_funcs": 3010,
+      "unprofiled_funcs": 0,
+      "total_bytes": 2613568,
+      "executed_bytes": 292888,
+      "zero_bytes": 2320680,
+      "unprofiled_bytes": 0
+    },
+    "dom/base": {
+      "total_funcs": 10303,
+      "executed_funcs": 3350,
+      "zero_funcs": 6953,
+      "unprofiled_funcs": 0,
+      "total_bytes": 2800440,
+      "executed_bytes": 964884,
+      "zero_bytes": 1835556,
+      "unprofiled_bytes": 0
+    },
+    "gfx/skia": {
+      "total_funcs": 6199,
+      "executed_funcs": 1009,
+      "zero_funcs": 5190,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1950904,
+      "executed_bytes": 308188,
+      "zero_bytes": 1642716,
+      "unprofiled_bytes": 0
+    },
+    "editor": {
+      "total_funcs": 3074,
+      "executed_funcs": 17,
+      "zero_funcs": 3057,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1418820,
+      "executed_bytes": 3904,
+      "zero_bytes": 1414916,
+      "unprofiled_bytes": 0
+    },
+    "other/unmapped": {
+      "total_funcs": 4452,
+      "executed_funcs": 295,
+      "zero_funcs": 4153,
+      "unprofiled_funcs": 4,
+      "total_bytes": 1299292,
+      "executed_bytes": 83084,
+      "zero_bytes": 1183440,
+      "unprofiled_bytes": 32768
+    },
+    "third_party/angle": {
+      "total_funcs": 2632,
+      "executed_funcs": 5,
+      "zero_funcs": 2627,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1119832,
+      "executed_bytes": 1252,
+      "zero_bytes": 1118580,
+      "unprofiled_bytes": 0
+    },
+    "dom/ipc": {
+      "total_funcs": 6789,
+      "executed_funcs": 1966,
+      "zero_funcs": 4823,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1860356,
+      "executed_bytes": 759748,
+      "zero_bytes": 1100608,
+      "unprofiled_bytes": 0
+    },
+    "gfx/layers": {
+      "total_funcs": 7008,
+      "executed_funcs": 2469,
+      "zero_funcs": 4539,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1892224,
+      "executed_bytes": 796488,
+      "zero_bytes": 1095736,
+      "unprofiled_bytes": 0
+    },
+    "widget": {
+      "total_funcs": 5187,
+      "executed_funcs": 1314,
+      "zero_funcs": 3873,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1308860,
+      "executed_bytes": 350664,
+      "zero_bytes": 958196,
+      "unprofiled_bytes": 0
+    },
+    "security/rlbox": {
+      "total_funcs": 3111,
+      "executed_funcs": 157,
+      "zero_funcs": 2954,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1009516,
+      "executed_bytes": 88916,
+      "zero_bytes": 920600,
+      "unprofiled_bytes": 0
+    },
+    "xpcom": {
+      "total_funcs": 7297,
+      "executed_funcs": 3035,
+      "zero_funcs": 3973,
+      "unprofiled_funcs": 289,
+      "total_bytes": 1630356,
+      "executed_bytes": 797476,
+      "zero_bytes": 821188,
+      "unprofiled_bytes": 11692
+    },
+    "dom/quota": {
+      "total_funcs": 3468,
+      "executed_funcs": 455,
+      "zero_funcs": 3013,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1008400,
+      "executed_bytes": 192704,
+      "zero_bytes": 815696,
+      "unprofiled_bytes": 0
+    },
+    "dom/indexedDB": {
+      "total_funcs": 2779,
+      "executed_funcs": 747,
+      "zero_funcs": 2032,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1045872,
+      "executed_bytes": 304480,
+      "zero_bytes": 741392,
+      "unprofiled_bytes": 0
+    },
+    "modules": {
+      "total_funcs": 1431,
+      "executed_funcs": 414,
+      "zero_funcs": 1017,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1181940,
+      "executed_bytes": 467772,
+      "zero_bytes": 714168,
+      "unprofiled_bytes": 0
+    },
+    "layout/generic": {
+      "total_funcs": 2966,
+      "executed_funcs": 1221,
+      "zero_funcs": 1745,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1505088,
+      "executed_bytes": 800224,
+      "zero_bytes": 704864,
+      "unprofiled_bytes": 0
+    },
+    "security/manager": {
+      "total_funcs": 2447,
+      "executed_funcs": 74,
+      "zero_funcs": 2373,
+      "unprofiled_funcs": 0,
+      "total_bytes": 669664,
+      "executed_bytes": 13020,
+      "zero_bytes": 656644,
+      "unprofiled_bytes": 0
+    },
+    "image": {
+      "total_funcs": 3251,
+      "executed_funcs": 139,
+      "zero_funcs": 3112,
+      "unprofiled_funcs": 0,
+      "total_bytes": 681212,
+      "executed_bytes": 28976,
+      "zero_bytes": 652236,
+      "unprofiled_bytes": 0
+    },
+    "tools": {
+      "total_funcs": 1791,
+      "executed_funcs": 206,
+      "zero_funcs": 1585,
+      "unprofiled_funcs": 0,
+      "total_bytes": 676192,
+      "executed_bytes": 63944,
+      "zero_bytes": 612248,
+      "unprofiled_bytes": 0
+    },
+    "dom/serviceworkers": {
+      "total_funcs": 2674,
+      "executed_funcs": 137,
+      "zero_funcs": 2537,
+      "unprofiled_funcs": 0,
+      "total_bytes": 646492,
+      "executed_bytes": 35220,
+      "zero_bytes": 611272,
+      "unprofiled_bytes": 0
+    },
+    "dom/fs": {
+      "total_funcs": 2281,
+      "executed_funcs": 24,
+      "zero_funcs": 2257,
+      "unprofiled_funcs": 0,
+      "total_bytes": 581924,
+      "executed_bytes": 2180,
+      "zero_bytes": 579744,
+      "unprofiled_bytes": 0
+    },
+    "dom/workers": {
+      "total_funcs": 2723,
+      "executed_funcs": 123,
+      "zero_funcs": 2600,
+      "unprofiled_funcs": 0,
+      "total_bytes": 554636,
+      "executed_bytes": 20736,
+      "zero_bytes": 533900,
+      "unprofiled_bytes": 0
+    },
+    "layout/style": {
+      "total_funcs": 3628,
+      "executed_funcs": 1139,
+      "zero_funcs": 2489,
+      "unprofiled_funcs": 0,
+      "total_bytes": 807632,
+      "executed_bytes": 310588,
+      "zero_bytes": 497044,
+      "unprofiled_bytes": 0
+    },
+    "media/libdav1d": {
+      "total_funcs": 2174,
+      "executed_funcs": 0,
+      "zero_funcs": 853,
+      "unprofiled_funcs": 1321,
+      "total_bytes": 713700,
+      "executed_bytes": 0,
+      "zero_bytes": 486016,
+      "unprofiled_bytes": 227684
+    },
+    "dom/html": {
+      "total_funcs": 3327,
+      "executed_funcs": 803,
+      "zero_funcs": 2524,
+      "unprofiled_funcs": 0,
+      "total_bytes": 687220,
+      "executed_bytes": 203176,
+      "zero_bytes": 484044,
+      "unprofiled_bytes": 0
+    },
+    "media/libjpeg": {
+      "total_funcs": 696,
+      "executed_funcs": 0,
+      "zero_funcs": 696,
+      "unprofiled_funcs": 0,
+      "total_bytes": 473768,
+      "executed_bytes": 0,
+      "zero_bytes": 473768,
+      "unprofiled_bytes": 0
+    },
+    "dom/events": {
+      "total_funcs": 2104,
+      "executed_funcs": 529,
+      "zero_funcs": 1575,
+      "unprofiled_funcs": 0,
+      "total_bytes": 630896,
+      "executed_bytes": 172160,
+      "zero_bytes": 458736,
+      "unprofiled_bytes": 0
+    },
+    "dom/svg": {
+      "total_funcs": 2759,
+      "executed_funcs": 20,
+      "zero_funcs": 2739,
+      "unprofiled_funcs": 0,
+      "total_bytes": 459048,
+      "executed_bytes": 8404,
+      "zero_bytes": 450644,
+      "unprofiled_bytes": 0
+    },
+    "docshell": {
+      "total_funcs": 3068,
+      "executed_funcs": 1069,
+      "zero_funcs": 1999,
+      "unprofiled_funcs": 0,
+      "total_bytes": 803420,
+      "executed_bytes": 362324,
+      "zero_bytes": 441096,
+      "unprofiled_bytes": 0
+    },
+    "ipc": {
+      "total_funcs": 3286,
+      "executed_funcs": 1215,
+      "zero_funcs": 2071,
+      "unprofiled_funcs": 0,
+      "total_bytes": 829820,
+      "executed_bytes": 431032,
+      "zero_bytes": 398788,
+      "unprofiled_bytes": 0
+    },
+    "media/libwebp": {
+      "total_funcs": 571,
+      "executed_funcs": 0,
+      "zero_funcs": 571,
+      "unprofiled_funcs": 0,
+      "total_bytes": 396896,
+      "executed_bytes": 0,
+      "zero_bytes": 396896,
+      "unprofiled_bytes": 0
+    },
+    "layout/base": {
+      "total_funcs": 2497,
+      "executed_funcs": 1148,
+      "zero_funcs": 1349,
+      "unprofiled_funcs": 0,
+      "total_bytes": 821192,
+      "executed_bytes": 431980,
+      "zero_bytes": 389212,
+      "unprofiled_bytes": 0
+    },
+    "dom/cache": {
+      "total_funcs": 1224,
+      "executed_funcs": 22,
+      "zero_funcs": 1202,
+      "unprofiled_funcs": 0,
+      "total_bytes": 390408,
+      "executed_bytes": 3652,
+      "zero_bytes": 386756,
+      "unprofiled_bytes": 0
+    },
+    "gfx/2d": {
+      "total_funcs": 1965,
+      "executed_funcs": 465,
+      "zero_funcs": 1500,
+      "unprofiled_funcs": 0,
+      "total_bytes": 540620,
+      "executed_bytes": 156084,
+      "zero_bytes": 384536,
+      "unprofiled_bytes": 0
+    },
+    "gfx/thebes": {
+      "total_funcs": 2074,
+      "executed_funcs": 746,
+      "zero_funcs": 1328,
+      "unprofiled_funcs": 0,
+      "total_bytes": 688092,
+      "executed_bytes": 318636,
+      "zero_bytes": 369456,
+      "unprofiled_bytes": 0
+    },
+    "dom/security": {
+      "total_funcs": 1012,
+      "executed_funcs": 252,
+      "zero_funcs": 760,
+      "unprofiled_funcs": 0,
+      "total_bytes": 432652,
+      "executed_bytes": 93280,
+      "zero_bytes": 339372,
+      "unprofiled_bytes": 0
+    },
+    "gfx/ots": {
+      "total_funcs": 784,
+      "executed_funcs": 10,
+      "zero_funcs": 774,
+      "unprofiled_funcs": 0,
+      "total_bytes": 338416,
+      "executed_bytes": 1412,
+      "zero_bytes": 337004,
+      "unprofiled_bytes": 0
+    },
+    "layout/svg": {
+      "total_funcs": 1087,
+      "executed_funcs": 62,
+      "zero_funcs": 1025,
+      "unprofiled_funcs": 0,
+      "total_bytes": 323356,
+      "executed_bytes": 13752,
+      "zero_bytes": 309604,
+      "unprofiled_bytes": 0
+    },
+    "dom/credentialmanagement": {
+      "total_funcs": 1264,
+      "executed_funcs": 2,
+      "zero_funcs": 1262,
+      "unprofiled_funcs": 0,
+      "total_bytes": 308860,
+      "executed_bytes": 184,
+      "zero_bytes": 308676,
+      "unprofiled_bytes": 0
+    },
+    "parser": {
+      "total_funcs": 1992,
+      "executed_funcs": 495,
+      "zero_funcs": 1497,
+      "unprofiled_funcs": 0,
+      "total_bytes": 752056,
+      "executed_bytes": 446340,
+      "zero_bytes": 305716,
+      "unprofiled_bytes": 0
+    },
+    "extensions": {
+      "total_funcs": 1559,
+      "executed_funcs": 214,
+      "zero_funcs": 1345,
+      "unprofiled_funcs": 0,
+      "total_bytes": 375784,
+      "executed_bytes": 73084,
+      "zero_bytes": 302700,
+      "unprofiled_bytes": 0
+    },
+    "dom/xslt": {
+      "total_funcs": 1259,
+      "executed_funcs": 15,
+      "zero_funcs": 1244,
+      "unprofiled_funcs": 0,
+      "total_bytes": 309056,
+      "executed_bytes": 6712,
+      "zero_bytes": 302344,
+      "unprofiled_bytes": 0
+    },
+    "dom/webauthn": {
+      "total_funcs": 900,
+      "executed_funcs": 8,
+      "zero_funcs": 892,
+      "unprofiled_funcs": 0,
+      "total_bytes": 300604,
+      "executed_bytes": 916,
+      "zero_bytes": 299688,
+      "unprofiled_bytes": 0
+    },
+    "dom/webserial": {
+      "total_funcs": 1101,
+      "executed_funcs": 6,
+      "zero_funcs": 1095,
+      "unprofiled_funcs": 0,
+      "total_bytes": 281168,
+      "executed_bytes": 804,
+      "zero_bytes": 280364,
+      "unprofiled_bytes": 0
+    }
+  },
+  "top_rust_crates": {
+    "core": {
+      "total_funcs": 16384,
+      "executed_funcs": 2052,
+      "zero_funcs": 13759,
+      "unprofiled_funcs": 573,
+      "total_bytes": 2820016,
+      "executed_bytes": 398992,
+      "zero_bytes": 2291036,
+      "unprofiled_bytes": 129988
+    },
+    "rust_other": {
+      "total_funcs": 2612,
+      "executed_funcs": 485,
+      "zero_funcs": 2093,
+      "unprofiled_funcs": 34,
+      "total_bytes": 2349448,
+      "executed_bytes": 137592,
+      "zero_bytes": 2210492,
+      "unprofiled_bytes": 1364
+    },
+    "style": {
+      "total_funcs": 9648,
+      "executed_funcs": 2772,
+      "zero_funcs": 6852,
+      "unprofiled_funcs": 24,
+      "total_bytes": 3233400,
+      "executed_bytes": 1208344,
+      "zero_bytes": 2024072,
+      "unprofiled_bytes": 984
+    },
+    "ron": {
+      "total_funcs": 1375,
+      "executed_funcs": 0,
+      "zero_funcs": 1375,
+      "unprofiled_funcs": 0,
+      "total_bytes": 1676132,
+      "executed_bytes": 0,
+      "zero_bytes": 1676132,
+      "unprofiled_bytes": 0
+    },
+    "alloc": {
+      "total_funcs": 15555,
+      "executed_funcs": 3534,
+      "zero_funcs": 11376,
+      "unprofiled_funcs": 645,
+      "total_bytes": 1928036,
+      "executed_bytes": 374724,
+      "zero_bytes": 1521172,
+      "unprofiled_bytes": 32140
+    },
+    "serde_json": {
+      "total_funcs": 2580,
+      "executed_funcs": 94,
+      "zero_funcs": 2485,
+      "unprofiled_funcs": 1,
+      "total_bytes": 1429824,
+      "executed_bytes": 55864,
+      "zero_bytes": 1373960,
+      "unprofiled_bytes": 0
+    },
+    "hashbrown": {
+      "total_funcs": 4888,
+      "executed_funcs": 1649,
+      "zero_funcs": 3204,
+      "unprofiled_funcs": 35,
+      "total_bytes": 1091852,
+      "executed_bytes": 410768,
+      "zero_bytes": 679000,
+      "unprofiled_bytes": 2084
+    },
+    "serde_cbor_2": {
+      "total_funcs": 1275,
+      "executed_funcs": 0,
+      "zero_funcs": 1275,
+      "unprofiled_funcs": 0,
+      "total_bytes": 566920,
+      "executed_bytes": 0,
+      "zero_bytes": 566920,
+      "unprofiled_bytes": 0
+    },
+    "std": {
+      "total_funcs": 4032,
+      "executed_funcs": 698,
+      "zero_funcs": 2877,
+      "unprofiled_funcs": 457,
+      "total_bytes": 706008,
+      "executed_bytes": 133380,
+      "zero_bytes": 481340,
+      "unprofiled_bytes": 91288
+    },
+    "webrender": {
+      "total_funcs": 2100,
+      "executed_funcs": 991,
+      "zero_funcs": 1097,
+      "unprofiled_funcs": 12,
+      "total_bytes": 1086140,
+      "executed_bytes": 646092,
+      "zero_bytes": 440048,
+      "unprofiled_bytes": 0
+    },
+    "neqo_transport": {
+      "total_funcs": 782,
+      "executed_funcs": 0,
+      "zero_funcs": 782,
+      "unprofiled_funcs": 0,
+      "total_bytes": 418692,
+      "executed_bytes": 0,
+      "zero_bytes": 418692,
+      "unprofiled_bytes": 0
+    },
+    "glean_core": {
+      "total_funcs": 1040,
+      "executed_funcs": 127,
+      "zero_funcs": 904,
+      "unprofiled_funcs": 9,
+      "total_bytes": 388992,
+      "executed_bytes": 32432,
+      "zero_bytes": 356264,
+      "unprofiled_bytes": 296
+    },
+    "authenticator": {
+      "total_funcs": 1355,
+      "executed_funcs": 0,
+      "zero_funcs": 1348,
+      "unprofiled_funcs": 7,
+      "total_bytes": 347732,
+      "executed_bytes": 0,
+      "zero_bytes": 346816,
+      "unprofiled_bytes": 916
+    },
+    "wgpu_core": {
+      "total_funcs": 1256,
+      "executed_funcs": 393,
+      "zero_funcs": 857,
+      "unprofiled_funcs": 6,
+      "total_bytes": 583300,
+      "executed_bytes": 267016,
+      "zero_bytes": 316284,
+      "unprofiled_bytes": 0
+    },
+    "naga": {
+      "total_funcs": 1300,
+      "executed_funcs": 498,
+      "zero_funcs": 781,
+      "unprofiled_funcs": 21,
+      "total_bytes": 750220,
+      "executed_bytes": 459576,
+      "zero_bytes": 290228,
+      "unprofiled_bytes": 416
+    },
+    "uniffi_core": {
+      "total_funcs": 890,
+      "executed_funcs": 28,
+      "zero_funcs": 855,
+      "unprofiled_funcs": 7,
+      "total_bytes": 263152,
+      "executed_bytes": 5064,
+      "zero_bytes": 257892,
+      "unprofiled_bytes": 196
+    },
+    "serde": {
+      "total_funcs": 533,
+      "executed_funcs": 1,
+      "zero_funcs": 531,
+      "unprofiled_funcs": 1,
+      "total_bytes": 226876,
+      "executed_bytes": 424,
+      "zero_bytes": 226452,
+      "unprofiled_bytes": 0
+    },
+    "mls_rs": {
+      "total_funcs": 578,
+      "executed_funcs": 0,
+      "zero_funcs": 572,
+      "unprofiled_funcs": 6,
+      "total_bytes": 225564,
+      "executed_bytes": 0,
+      "zero_bytes": 225548,
+      "unprofiled_bytes": 16
+    },
+    "firefox_on_glean": {
+      "total_funcs": 1433,
+      "executed_funcs": 251,
+      "zero_funcs": 1182,
+      "unprofiled_funcs": 0,
+      "total_bytes": 295436,
+      "executed_bytes": 74464,
+      "zero_bytes": 220972,
+      "unprofiled_bytes": 0
+    },
+    "smallvec": {
+      "total_funcs": 1128,
+      "executed_funcs": 225,
+      "zero_funcs": 900,
+      "unprofiled_funcs": 3,
+      "total_bytes": 260260,
+      "executed_bytes": 44400,
+      "zero_bytes": 215860,
+      "unprofiled_bytes": 0
+    },
+    "rusqlite": {
+      "total_funcs": 705,
+      "executed_funcs": 0,
+      "zero_funcs": 702,
+      "unprofiled_funcs": 3,
+      "total_bytes": 210988,
+      "executed_bytes": 0,
+      "zero_bytes": 210928,
+      "unprofiled_bytes": 60
+    },
+    "regex_automata": {
+      "total_funcs": 473,
+      "executed_funcs": 0,
+      "zero_funcs": 473,
+      "unprofiled_funcs": 0,
+      "total_bytes": 203004,
+      "executed_bytes": 0,
+      "zero_bytes": 203004,
+      "unprofiled_bytes": 0
+    },
+    "skrifa": {
+      "total_funcs": 335,
+      "executed_funcs": 0,
+      "zero_funcs": 329,
+      "unprofiled_funcs": 6,
+      "total_bytes": 174128,
+      "executed_bytes": 0,
+      "zero_bytes": 174128,
+      "unprofiled_bytes": 0
+    },
+    "mp4parse": {
+      "total_funcs": 250,
+      "executed_funcs": 0,
+      "zero_funcs": 250,
+      "unprofiled_funcs": 0,
+      "total_bytes": 167808,
+      "executed_bytes": 0,
+      "zero_bytes": 167808,
+      "unprofiled_bytes": 0
+    },
+    "urlpattern": {
+      "total_funcs": 117,
+      "executed_funcs": 0,
+      "zero_funcs": 117,
+      "unprofiled_funcs": 0,
+      "total_bytes": 159020,
+      "executed_bytes": 0,
+      "zero_bytes": 159020,
+      "unprofiled_bytes": 0
+    },
+    "bincode": {
+      "total_funcs": 1828,
+      "executed_funcs": 751,
+      "zero_funcs": 1048,
+      "unprofiled_funcs": 29,
+      "total_bytes": 299492,
+      "executed_bytes": 140344,
+      "zero_bytes": 157724,
+      "unprofiled_bytes": 1424
+    },
+    "read_fonts": {
+      "total_funcs": 736,
+      "executed_funcs": 0,
+      "zero_funcs": 582,
+      "unprofiled_funcs": 154,
+      "total_bytes": 156256,
+      "executed_bytes": 0,
+      "zero_bytes": 154072,
+      "unprofiled_bytes": 2184
+    },
+    "serde_core": {
+      "total_funcs": 1960,
+      "executed_funcs": 137,
+      "zero_funcs": 1820,
+      "unprofiled_funcs": 3,
+      "total_bytes": 168868,
+      "executed_bytes": 14876,
+      "zero_bytes": 153960,
+      "unprofiled_bytes": 32
+    },
+    "gleam": {
+      "total_funcs": 709,
+      "executed_funcs": 74,
+      "zero_funcs": 635,
+      "unprofiled_funcs": 0,
+      "total_bytes": 253500,
+      "executed_bytes": 107728,
+      "zero_bytes": 145772,
+      "unprofiled_bytes": 0
+    },
+    "autofill": {
+      "total_funcs": 298,
+      "executed_funcs": 0,
+      "zero_funcs": 298,
+      "unprofiled_funcs": 0,
+      "total_bytes": 137544,
+      "executed_bytes": 0,
+      "zero_bytes": 137544,
+      "unprofiled_bytes": 0
+    },
+    "logins": {
+      "total_funcs": 209,
+      "executed_funcs": 0,
+      "zero_funcs": 209,
+      "unprofiled_funcs": 0,
+      "total_bytes": 134776,
+      "executed_bytes": 0,
+      "zero_bytes": 134776,
+      "unprofiled_bytes": 0
+    },
+    "cssparser": {
+      "total_funcs": 510,
+      "executed_funcs": 148,
+      "zero_funcs": 342,
+      "unprofiled_funcs": 20,
+      "total_bytes": 226524,
+      "executed_bytes": 93928,
+      "zero_bytes": 131956,
+      "unprofiled_bytes": 640
+    },
+    "neqo_http3": {
+      "total_funcs": 422,
+      "executed_funcs": 0,
+      "zero_funcs": 422,
+      "unprofiled_funcs": 0,
+      "total_bytes": 128344,
+      "executed_bytes": 0,
+      "zero_bytes": 128344,
+      "unprofiled_bytes": 0
+    },
+    "suggest": {
+      "total_funcs": 311,
+      "executed_funcs": 0,
+      "zero_funcs": 311,
+      "unprofiled_funcs": 0,
+      "total_bytes": 122540,
+      "executed_bytes": 0,
+      "zero_bytes": 122540,
+      "unprofiled_bytes": 0
+    },
+    "regex_syntax": {
+      "total_funcs": 241,
+      "executed_funcs": 0,
+      "zero_funcs": 241,
+      "unprofiled_funcs": 0,
+      "total_bytes": 117244,
+      "executed_bytes": 0,
+      "zero_bytes": 117244,
+      "unprofiled_bytes": 0
+    }
+  },
+  "macos_entries": [
+    {
+      "name": "XUL",
+      "path": "Contents/MacOS/XUL",
+      "kind": "dylib",
+      "bytes": 1259194672,
+      "loaded": true
+    },
+    {
+      "name": "certutil",
+      "path": "Contents/MacOS/certutil",
+      "kind": "executable",
+      "bytes": 211440,
+      "loaded": false
+    },
+    {
+      "name": "firefox",
+      "path": "Contents/MacOS/firefox",
+      "kind": "executable",
+      "bytes": 1042224,
+      "loaded": true
+    },
+    {
+      "name": "gpu-helper.app",
+      "path": "Contents/MacOS/gpu-helper.app",
+      "kind": "helper_app",
+      "bytes": 165739,
+      "loaded": true
+    },
+    {
+      "name": "libEGL.dylib",
+      "path": "Contents/MacOS/libEGL.dylib",
+      "kind": "dylib",
+      "bytes": 483696,
+      "loaded": false
+    },
+    {
+      "name": "libGLESv2.dylib",
+      "path": "Contents/MacOS/libGLESv2.dylib",
+      "kind": "dylib",
+      "bytes": 48343440,
+      "loaded": false
+    },
+    {
+      "name": "libfreebl3.dylib",
+      "path": "Contents/MacOS/libfreebl3.dylib",
+      "kind": "dylib",
+      "bytes": 945168,
+      "loaded": true
+    },
+    {
+      "name": "libgkcodecs.dylib",
+      "path": "Contents/MacOS/libgkcodecs.dylib",
+      "kind": "dylib",
+      "bytes": 16820032,
+      "loaded": true
+    },
+    {
+      "name": "liblgpllibs.dylib",
+      "path": "Contents/MacOS/liblgpllibs.dylib",
+      "kind": "dylib",
+      "bytes": 1047072,
+      "loaded": true
+    },
+    {
+      "name": "libmozavcodec.dylib",
+      "path": "Contents/MacOS/libmozavcodec.dylib",
+      "kind": "dylib",
+      "bytes": 3969648,
+      "loaded": true
+    },
+    {
+      "name": "libmozavutil.dylib",
+      "path": "Contents/MacOS/libmozavutil.dylib",
+      "kind": "dylib",
+      "bytes": 888448,
+      "loaded": true
+    },
+    {
+      "name": "libmozglue.dylib",
+      "path": "Contents/MacOS/libmozglue.dylib",
+      "kind": "dylib",
+      "bytes": 6147872,
+      "loaded": true
+    },
+    {
+      "name": "libmozinference.dylib",
+      "path": "Contents/MacOS/libmozinference.dylib",
+      "kind": "dylib",
+      "bytes": 21426208,
+      "loaded": false
+    },
+    {
+      "name": "libnss3.dylib",
+      "path": "Contents/MacOS/libnss3.dylib",
+      "kind": "dylib",
+      "bytes": 5045840,
+      "loaded": true
+    },
+    {
+      "name": "libonnxruntime.dylib",
+      "path": "Contents/MacOS/libonnxruntime.dylib",
+      "kind": "dylib",
+      "bytes": 12336080,
+      "loaded": false
+    },
+    {
+      "name": "libsoftokn3.dylib",
+      "path": "Contents/MacOS/libsoftokn3.dylib",
+      "kind": "dylib",
+      "bytes": 396416,
+      "loaded": true
+    },
+    {
+      "name": "media-plugin-helper.app",
+      "path": "Contents/MacOS/media-plugin-helper.app",
+      "kind": "helper_app",
+      "bytes": 165767,
+      "loaded": false
+    },
+    {
+      "name": "nmhproxy",
+      "path": "Contents/MacOS/nmhproxy",
+      "kind": "executable",
+      "bytes": 1054320,
+      "loaded": false
+    },
+    {
+      "name": "pingsender",
+      "path": "Contents/MacOS/pingsender",
+      "kind": "executable",
+      "bytes": 345872,
+      "loaded": false
+    },
+    {
+      "name": "pk12util",
+      "path": "Contents/MacOS/pk12util",
+      "kind": "executable",
+      "bytes": 98976,
+      "loaded": false
+    },
+    {
+      "name": "plugin-container.app",
+      "path": "Contents/MacOS/plugin-container.app",
+      "kind": "helper_app",
+      "bytes": 165716,
+      "loaded": true
+    },
+    {
+      "name": "security-module-helper.app",
+      "path": "Contents/MacOS/security-module-helper.app",
+      "kind": "helper_app",
+      "bytes": 165779,
+      "loaded": false
+    },
+    {
+      "name": "xpcshell",
+      "path": "Contents/MacOS/xpcshell",
+      "kind": "executable",
+      "bytes": 164112,
+      "loaded": false
+    }
+  ],
+  "secondary_dylib_coverage": {
+    "libfreebl3.dylib": {
+      "file_bytes": 945168,
+      "text_bytes": 709756,
+      "executed_funcs": 0,
+      "zero_funcs": 0,
+      "unprofiled_funcs": 1359,
+      "executed_bytes": 0,
+      "zero_bytes": 0,
+      "unprofiled_bytes": 709756
+    },
+    "libgkcodecs.dylib": {
+      "file_bytes": 16820032,
+      "text_bytes": 11833372,
+      "executed_funcs": 1,
+      "zero_funcs": 7952,
+      "unprofiled_funcs": 97,
+      "executed_bytes": 104,
+      "zero_bytes": 11808320,
+      "unprofiled_bytes": 24948
+    },
+    "liblgpllibs.dylib": {
+      "file_bytes": 1047072,
+      "text_bytes": 425304,
+      "executed_funcs": 486,
+      "zero_funcs": 776,
+      "unprofiled_funcs": 87,
+      "executed_bytes": 75564,
+      "zero_bytes": 331856,
+      "unprofiled_bytes": 17884
+    },
+    "libmozavcodec.dylib": {
+      "file_bytes": 3969648,
+      "text_bytes": 2770304,
+      "executed_funcs": 7,
+      "zero_funcs": 2739,
+      "unprofiled_funcs": 1889,
+      "executed_bytes": 4416,
+      "zero_bytes": 2412532,
+      "unprofiled_bytes": 353356
+    },
+    "libmozavutil.dylib": {
+      "file_bytes": 888448,
+      "text_bytes": 526000,
+      "executed_funcs": 2,
+      "zero_funcs": 741,
+      "unprofiled_funcs": 107,
+      "executed_bytes": 120,
+      "zero_bytes": 458328,
+      "unprofiled_bytes": 67552
+    },
+    "libmozglue.dylib": {
+      "file_bytes": 6147872,
+      "text_bytes": 2161288,
+      "executed_funcs": 2871,
+      "zero_funcs": 5368,
+      "unprofiled_funcs": 96,
+      "executed_bytes": 707500,
+      "zero_bytes": 1434684,
+      "unprofiled_bytes": 19104
+    },
+    "libnss3.dylib": {
+      "file_bytes": 5045840,
+      "text_bytes": 3567148,
+      "executed_funcs": 1053,
+      "zero_funcs": 1973,
+      "unprofiled_funcs": 2869,
+      "executed_bytes": 1086156,
+      "zero_bytes": 1599528,
+      "unprofiled_bytes": 881464
+    },
+    "libsoftokn3.dylib": {
+      "file_bytes": 396416,
+      "text_bytes": 253176,
+      "executed_funcs": 0,
+      "zero_funcs": 0,
+      "unprofiled_funcs": 879,
+      "executed_bytes": 0,
+      "zero_bytes": 0,
+      "unprofiled_bytes": 253176
+    }
+  },
+  "resources_by_top": {
+    "browser": {
+      "total_files": 5559,
+      "accessed_files": 25,
+      "total_bytes": 56189545,
+      "accessed_bytes": 181864,
+      "unused_bytes": 56007681
+    },
+    "libGLESv2.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 48343440,
+      "accessed_bytes": 0,
+      "unused_bytes": 48343440
+    },
+    "chrome": {
+      "total_files": 1358,
+      "accessed_files": 178,
+      "total_bytes": 28370515,
+      "accessed_bytes": 6796745,
+      "unused_bytes": 21573770
+    },
+    "libmozinference.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 21426208,
+      "accessed_bytes": 0,
+      "unused_bytes": 21426208
+    },
+    "libgkcodecs.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 16820032,
+      "accessed_bytes": 0,
+      "unused_bytes": 16820032
+    },
+    "moz-src": {
+      "total_files": 798,
+      "accessed_files": 44,
+      "total_bytes": 14630626,
+      "accessed_bytes": 864550,
+      "unused_bytes": 13766076
+    },
+    "libonnxruntime.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 12336080,
+      "accessed_bytes": 0,
+      "unused_bytes": 12336080
+    },
+    "modules": {
+      "total_files": 384,
+      "accessed_files": 72,
+      "total_bytes": 8066040,
+      "accessed_bytes": 1500603,
+      "unused_bytes": 6565437
+    },
+    "libmozglue.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 6147872,
+      "accessed_bytes": 0,
+      "unused_bytes": 6147872
+    },
+    "hyphenation": {
+      "total_files": 46,
+      "accessed_files": 0,
+      "total_bytes": 5647224,
+      "accessed_bytes": 0,
+      "unused_bytes": 5647224
+    },
+    "libnss3.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 5045840,
+      "accessed_bytes": 0,
+      "unused_bytes": 5045840
+    },
+    "libmozavcodec.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 3969648,
+      "accessed_bytes": 0,
+      "unused_bytes": 3969648
+    },
+    "logalloc-replay": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 2119456,
+      "accessed_bytes": 0,
+      "unused_bytes": 2119456
+    },
+    "gmp-clearkey": {
+      "total_files": 3,
+      "accessed_files": 0,
+      "total_bytes": 1445601,
+      "accessed_bytes": 0,
+      "unused_bytes": 1445601
+    },
+    "liblgpllibs.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 1047072,
+      "accessed_bytes": 0,
+      "unused_bytes": 1047072
+    },
+    "firefox": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 1042224,
+      "accessed_bytes": 0,
+      "unused_bytes": 1042224
+    },
+    "firefox-bin": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 1042224,
+      "accessed_bytes": 0,
+      "unused_bytes": 1042224
+    },
+    "libfreebl3.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 945168,
+      "accessed_bytes": 0,
+      "unused_bytes": 945168
+    },
+    "libmozavutil.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 888448,
+      "accessed_bytes": 0,
+      "unused_bytes": 888448
+    },
+    "Assets.car": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 757736,
+      "accessed_bytes": 0,
+      "unused_bytes": 757736
+    },
+    "firefox.icns": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 677456,
+      "accessed_bytes": 0,
+      "unused_bytes": 677456
+    },
+    "localization": {
+      "total_files": 123,
+      "accessed_files": 2,
+      "total_bytes": 556260,
+      "accessed_bytes": 2284,
+      "unused_bytes": 553976
+    },
+    "dictionaries": {
+      "total_files": 2,
+      "accessed_files": 0,
+      "total_bytes": 555090,
+      "accessed_bytes": 0,
+      "unused_bytes": 555090
+    },
+    "document.icns": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 515047,
+      "accessed_bytes": 0,
+      "unused_bytes": 515047
+    },
+    "libEGL.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 483696,
+      "accessed_bytes": 0,
+      "unused_bytes": 483696
+    },
+    "libsoftokn3.dylib": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 396416,
+      "accessed_bytes": 0,
+      "unused_bytes": 396416
+    },
+    "actors": {
+      "total_files": 17,
+      "accessed_files": 0,
+      "total_bytes": 361658,
+      "accessed_bytes": 0,
+      "unused_bytes": 361658
+    },
+    "res": {
+      "total_files": 62,
+      "accessed_files": 7,
+      "total_bytes": 357920,
+      "accessed_bytes": 54561,
+      "unused_bytes": 303359
+    },
+    "contentaccessible": {
+      "total_files": 36,
+      "accessed_files": 0,
+      "total_bytes": 203412,
+      "accessed_bytes": 0,
+      "unused_bytes": 203412
+    },
+    "plugin-container": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 164080,
+      "accessed_bytes": 0,
+      "unused_bytes": 164080
+    },
+    "gmp-fake": {
+      "total_files": 3,
+      "accessed_files": 0,
+      "total_bytes": 128756,
+      "accessed_bytes": 0,
+      "unused_bytes": 128756
+    },
+    "ChannelPrefs": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 122608,
+      "accessed_bytes": 0,
+      "unused_bytes": 122608
+    },
+    "greprefs.js": {
+      "total_files": 1,
+      "accessed_files": 1,
+      "total_bytes": 93074,
+      "accessed_bytes": 93074,
+      "unused_bytes": 0
+    },
+    "gmp-fakeopenh264": {
+      "total_files": 3,
+      "accessed_files": 0,
+      "total_bytes": 53540,
+      "accessed_bytes": 0,
+      "unused_bytes": 53540
+    },
+    "ScalarArtifactDefinitions.json": {
+      "total_files": 1,
+      "accessed_files": 1,
+      "total_bytes": 49876,
+      "accessed_bytes": 49876,
+      "unused_bytes": 0
+    },
+    "dmd.py": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 35321,
+      "accessed_bytes": 0,
+      "unused_bytes": 35321
+    },
+    "EventArtifactDefinitions.json": {
+      "total_files": 1,
+      "accessed_files": 1,
+      "total_bytes": 14067,
+      "accessed_bytes": 14067,
+      "unused_bytes": 0
+    },
+    "defaults": {
+      "total_files": 3,
+      "accessed_files": 1,
+      "total_bytes": 13853,
+      "accessed_bytes": 5027,
+      "unused_bytes": 8826
+    },
+    "fix_stacks.py": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 4649,
+      "accessed_bytes": 0,
+      "unused_bytes": 4649
+    },
+    "components": {
+      "total_files": 11,
+      "accessed_files": 11,
+      "total_bytes": 2918,
+      "accessed_bytes": 2918,
+      "unused_bytes": 0
+    },
+    "chrome.manifest": {
+      "total_files": 1,
+      "accessed_files": 1,
+      "total_bytes": 643,
+      "accessed_bytes": 643,
+      "unused_bytes": 0
+    },
+    "en.lproj": {
+      "total_files": 1,
+      "accessed_files": 1,
+      "total_bytes": 466,
+      "accessed_bytes": 466,
+      "unused_bytes": 0
+    },
+    "application.ini": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 448,
+      "accessed_bytes": 0,
+      "unused_bytes": 448
+    },
+    ".lldbinit": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 200,
+      "accessed_bytes": 0,
+      "unused_bytes": 200
+    },
+    "dependentlibs.list.gtest": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 77,
+      "accessed_bytes": 0,
+      "unused_bytes": 77
+    },
+    "dependentlibs.list": {
+      "total_files": 1,
+      "accessed_files": 1,
+      "total_bytes": 71,
+      "accessed_bytes": 71,
+      "unused_bytes": 0
+    },
+    "platform.ini": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 49,
+      "accessed_bytes": 0,
+      "unused_bytes": 49
+    },
+    "default.locale": {
+      "total_files": 1,
+      "accessed_files": 1,
+      "total_bytes": 6,
+      "accessed_bytes": 6,
+      "unused_bytes": 0
+    },
+    ".mkdir.done": {
+      "total_files": 1,
+      "accessed_files": 0,
+      "total_bytes": 0,
+      "accessed_bytes": 0,
+      "unused_bytes": 0
+    }
+  },
+  "resources_totals": {
+    "accessed_count": 347,
+    "accessed_bytes": 9566755,
+    "unused_count": 8095,
+    "unused_bytes": 231505901,
+    "duplicate_dylib_bytes_in_resources": 117849920
+  }
+}
