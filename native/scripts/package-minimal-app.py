@@ -20,6 +20,7 @@ Usage:
 """
 
 import argparse
+import json
 import os
 import plistlib
 import shutil
@@ -32,8 +33,59 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_ACCESSED = REPO_ROOT / "native" / "coverage" / "accessed_resources.txt"
+LAUNCHER_SRC = SCRIPT_DIR / "macos-launcher.c"
 CLANG_BIN = Path.home() / ".mozbuild" / "clang" / "bin"
 LLVM_STRIP = CLANG_BIN / "llvm-strip"
+
+
+def read_repo_version() -> str:
+    pkg = REPO_ROOT / "package.json"
+    if pkg.is_file():
+        try:
+            ver = json.loads(pkg.read_text()).get("version")
+            if isinstance(ver, str) and ver.strip():
+                return ver.strip()
+        except Exception:
+            pass
+    return "0.1.0"
+
+
+def compile_portable_launcher(out_bin: Path):
+    if not LAUNCHER_SRC.is_file():
+        raise FileNotFoundError(f"Portable macOS launcher source not found: {LAUNCHER_SRC}")
+    moz_clang = CLANG_BIN / "clang"
+    sdk_root = os.environ.get("SDKROOT")
+    if not sdk_root:
+        try:
+            sdk_root = subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip()
+        except Exception:
+            sdk_root = "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+    if moz_clang.exists():
+        cmd = [
+            str(moz_clang),
+            "-arch", "arm64",
+            "-mmacosx-version-min=11.0",
+            "-fuse-ld=lld",
+            "-isysroot", sdk_root,
+            "-Os",
+            "-Wall", "-Wextra", "-Werror",
+            str(LAUNCHER_SRC),
+            "-o", str(out_bin),
+        ]
+    else:
+        cc = shutil.which("clang") or "/usr/bin/clang"
+        cmd = [
+            cc,
+            "-arch", "arm64",
+            "-mmacosx-version-min=11.0",
+            "-isysroot", sdk_root,
+            "-Os",
+            "-Wall", "-Wextra", "-Werror",
+            str(LAUNCHER_SRC),
+            "-o", str(out_bin),
+        ]
+    subprocess.check_call(cmd)
+    os.chmod(out_bin, 0o755)
 
 # Runtime-loaded Contents/MacOS binaries & helper apps (verified by DYLD_PRINT_LIBRARIES)
 KEEP_MACOS_ENTRIES = {
@@ -312,8 +364,12 @@ def main():
     parser.add_argument("--out-app", required=True, type=Path, help="Destination WebGPU-DOOM.app path")
     parser.add_argument("--accessed-resources", type=Path, default=DEFAULT_ACCESSED,
                         help="Runtime accessed_resources.txt manifest")
-    parser.add_argument("--app-data-dir", default=str(Path.home() / "Library/Application Support/WebGPU-DOOM"))
-    parser.add_argument("--local-app-data-dir", default=str(Path.home() / "Library/Caches/WebGPU-DOOM"))
+    parser.add_argument("--version", default=read_repo_version(),
+                        help="App version written into Info.plist (default from package.json)")
+    parser.add_argument("--app-data-dir", default="",
+                        help="Optional fixed MOZ_APP_DATA override (omit for portable $HOME launcher)")
+    parser.add_argument("--local-app-data-dir", default="",
+                        help="Optional fixed MOZ_LOCAL_APP_DATA override (omit for portable $HOME launcher)")
     parser.add_argument("--no-strip", action="store_true", help="Skip llvm-strip -x")
     parser.add_argument("--no-codesign", action="store_true", help="Skip ad-hoc codesign")
     parser.add_argument("--no-omni", action="store_true", help="Keep filtered resources unpacked (diagnostic)")
@@ -366,21 +422,43 @@ def main():
     if src_cp.exists():
         copy_deref(src_cp, out_contents / "Frameworks/ChannelPrefs.framework")
 
-    # 3. Copy & configure Info.plist (isolated profile + clean branding + strip dev paths)
+    # 2.5 Compile portable arm64 launcher (`Contents/MacOS/webgpu-doom`) so
+    # double-clicking WebGPU-DOOM.app on ANY Mac dynamically resolves isolated
+    # `$HOME/Library/Application Support/WebGPU-DOOM` and `$HOME/Library/Caches/WebGPU-DOOM`
+    # without hardcoding the build machine's `/Users/<name>` path in Info.plist.
+    launcher_bin = out_macos / "webgpu-doom"
+    compile_portable_launcher(launcher_bin)
+    print(f"[package-minimal] Built portable arm64 launcher: Contents/MacOS/webgpu-doom ({launcher_bin.stat().st_size:,} B)")
+
+    # 3. Copy & configure Info.plist (portable per-user profile + clean branding + strip dev paths)
     with open(src_app / "Contents/Info.plist", "rb") as f:
         plist = plistlib.load(f)
     plist.pop("MozillaDeveloperObjPath", None)
     plist.pop("MozillaDeveloperRepoPath", None)
+    plist["CFBundleExecutable"] = "webgpu-doom"
     plist["CFBundleName"] = "WebGPU-DOOM"
     plist["CFBundleDisplayName"] = "WebGPU-DOOM"
     plist["CFBundleIdentifier"] = "org.webgpu-doom.native"
+    plist["CFBundleShortVersionString"] = args.version
+    plist["CFBundleGetInfoString"] = f"WebGPU-DOOM {args.version}"
+    plist["LSMinimumSystemVersion"] = "11.0"
     plist["NSQuitAlwaysKeepsWindows"] = False
     plist["ApplePersistenceIgnoreState"] = True
     ls_env = plist.setdefault("LSEnvironment", {})
-    ls_env["MOZ_APP_DATA"] = args.app_data_dir
-    ls_env["MOZ_LOCAL_APP_DATA"] = args.local_app_data_dir
+    if args.app_data_dir:
+        ls_env["MOZ_APP_DATA"] = args.app_data_dir
+    else:
+        ls_env.pop("MOZ_APP_DATA", None)
+    if args.local_app_data_dir:
+        ls_env["MOZ_LOCAL_APP_DATA"] = args.local_app_data_dir
+    else:
+        ls_env.pop("MOZ_LOCAL_APP_DATA", None)
     with open(out_contents / "Info.plist", "wb") as f:
         plistlib.dump(plist, f, fmt=plistlib.FMT_XML, sort_keys=False)
+    if not args.app_data_dir and not args.local_app_data_dir:
+        plist_text = (out_contents / "Info.plist").read_text(errors="replace")
+        if "/Users/" in plist_text:
+            raise RuntimeError("Hardcoded /Users/ path leaked into Info.plist!")
 
     # 4. Filter Contents/Resources against runtime accessed_resources + mandatory bootstrap
     src_res = src_app / "Contents/Resources"
@@ -491,9 +569,11 @@ def main():
         # Re-measure after ad-hoc codesign signature tables are added
         total_bytes, file_count = dir_stats(out_app)
 
-    # Ensure isolated profile directories exist
-    Path(args.app_data_dir).mkdir(parents=True, exist_ok=True)
-    Path(args.local_app_data_dir).mkdir(parents=True, exist_ok=True)
+    # Ensure isolated profile directories exist on build host when explicitly specified
+    if args.app_data_dir:
+        Path(args.app_data_dir).mkdir(parents=True, exist_ok=True)
+    if args.local_app_data_dir:
+        Path(args.local_app_data_dir).mkdir(parents=True, exist_ok=True)
 
     lsreg = Path("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
     if lsreg.exists():

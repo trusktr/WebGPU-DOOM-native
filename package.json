@@ -13,6 +13,7 @@
     "build:native:pruned": "./native/scripts/build-gecko-pruned.sh --mode trap",
     "build:native:pruned:diag": "./native/scripts/build-gecko-pruned.sh --mode diag",
     "build:native:pruned:audit": "./native/scripts/build-gecko-pruned.sh --mode audit",
+    "package:macos": "./native/scripts/package-release-macos.sh",
     "start:native": "./native/launch-gecko.sh",
     "start:native:pruned": "WEBGPU_DOOM_APP_BUNDLE=\"$HOME/src/mozilla-firefox+firefox/obj-webgpu-doom-pruned/dist/WebGPU-DOOM.app\" ./native/launch-gecko.sh",
     "verify:native": "node native/scripts/verify-gecko-doom.mjs",
