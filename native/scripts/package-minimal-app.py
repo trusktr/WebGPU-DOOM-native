@@ -50,9 +50,11 @@ def read_repo_version() -> str:
     return "0.1.0"
 
 
-def compile_portable_launcher(out_bin: Path):
+def compile_portable_launcher(out_bin: Path, version: str):
     if not LAUNCHER_SRC.is_file():
         raise FileNotFoundError(f"Portable macOS launcher source not found: {LAUNCHER_SRC}")
+    safe_ver = version.replace("\\", "").replace('"', "")
+    ver_macro = f'-DWEBGPU_DOOM_VERSION="{safe_ver}"'
     moz_clang = CLANG_BIN / "clang"
     sdk_root = os.environ.get("SDKROOT")
     if not sdk_root:
@@ -69,6 +71,7 @@ def compile_portable_launcher(out_bin: Path):
             "-isysroot", sdk_root,
             "-Os",
             "-Wall", "-Wextra", "-Werror",
+            ver_macro,
             str(LAUNCHER_SRC),
             "-o", str(out_bin),
         ]
@@ -81,6 +84,7 @@ def compile_portable_launcher(out_bin: Path):
             "-isysroot", sdk_root,
             "-Os",
             "-Wall", "-Wextra", "-Werror",
+            ver_macro,
             str(LAUNCHER_SRC),
             "-o", str(out_bin),
         ]
@@ -427,7 +431,7 @@ def main():
     # `$HOME/Library/Application Support/WebGPU-DOOM` and `$HOME/Library/Caches/WebGPU-DOOM`
     # without hardcoding the build machine's `/Users/<name>` path in Info.plist.
     launcher_bin = out_macos / "webgpu-doom"
-    compile_portable_launcher(launcher_bin)
+    compile_portable_launcher(launcher_bin, args.version)
     print(f"[package-minimal] Built portable arm64 launcher: Contents/MacOS/webgpu-doom ({launcher_bin.stat().st_size:,} B)")
 
     # 3. Copy & configure Info.plist (portable per-user profile + clean branding + strip dev paths)

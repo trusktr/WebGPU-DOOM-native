@@ -418,6 +418,15 @@ static bool isAlwaysSafeToKeep(const Function &F, const ClipConfig &Cfg,
                                StringRef RustDemangled) {
   if (F.isDeclaration() || F.isIntrinsic()) return true;
   if (F.hasAvailableExternallyLinkage()) return true;
+  // Never clip C++ ODR inline header methods or template instantiations
+  // (`linkonce_odr` / `weak_odr`): during ThinLTO symbol resolution, ld64.lld
+  // picks ONE prevailing copy across all TUs. If that prevailing copy happens
+  // to live in a clipped TU (e.g. `Document::ExitPointerLock` in
+  // `UnifiedBindings6.o` or `fu2::abi_400` in a clipped TU), clipping it
+  // poisons EVERY protected runtime caller (e.g. `dom/webgpu_doom/`, `dom/base/`).
+  // Dead ODR helpers whose callers are clipped are automatically reclaimed by
+  // GlobalDCE + `ld64.lld -dead_strip` with zero SIGTRAP poisoning!
+  if (F.hasLinkOnceODRLinkage() || F.hasWeakODRLinkage()) return true;
   if (F.hasSection()) return true;
   if (SpecialKeep.contains(&F)) return true;
   if (isTrivialInlineHelper(F)) return true;
@@ -557,23 +566,40 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
     StringRef ModName = M.getName();
     StringRef SrcFile = M.getSourceFileName();
     // Never clip tiny critical runtime libraries, database/storage/prefs/IO
-    // recovery subsystems, concurrency primitives, or macOS startup/lifecycle
-    // code:
+    // recovery subsystems, concurrency primitives, or ANY live interactive
+    // desktop/input/rendering/audio/DOM/layout runtime subsystem:
     //   1. 100% of libmozglue.dylib (mozjemalloc, Zone.c, mozalloc, dmd/logalloc,
     //      mfbt, baseprofiler, misc futex/mutex/timestamp shims, fmt) — ~390 KiB
     //      unclipped; clipping allocator slow paths (e.g. arena_t::TrimRunTail)
     //      creates random-timing SIGTRAP landmines across volumes/workloads.
     //   2. 100% of NSPR OS/file/lock/thread/time/string primitives & NSS core.
-    //   3. 100% of SQLite3 core (`third_party/sqlite3/src/`), Gecko `storage/`,
-    //      `modules/libpref/`, and `netwerk/cookie/` — protects WAL recovery
-    //      (`walDecodeFrame`), journal rollback, corrupt-DB recovery, vacuum,
-    //      and pref error recovery after SIGKILL/crashes/force-quits (~0.5 MiB).
+    //   3. 100% of SQLite3 (`third_party/sqlite3/`), Gecko `storage/`,
+    //      `modules/libpref/`, `netwerk/cookie/`, and `dom/localstorage/` —
+    //      protects WAL recovery (`walDecodeFrame`), journal rollback, corrupt-DB
+    //      recovery, vacuum, and save-game/pref persistence.
     //   4. 100% of Gecko startup, profile selection/migration, CLI, remote
-    //      instance, macOS Cocoa widget/window/App-Translocation lifecycle,
-    //      core XPCOM IO/threading/logging, IPC, HAL, startupcache, sandbox,
-    //      and our `dom/webgpu_doom/` bridge.
+    //      instance, macOS Cocoa widget/window/AppShell/DocShell/XUL/menu/
+    //      WindowWatcher/Satchel lifecycle, core XPCOM IO/threading/logging,
+    //      IPC, HAL, startupcache, sandbox, libjar/chrome, and `dom/webgpu_doom/`
+    //      + `libwebgpu_doom_porf`.
+    //   5. 100% of live interactive input, rendering, audio, DOM & layout
+    //      subsystems (`widget/`, `xpfe/appshell/`, `docshell/base/`,
+    //      `dom/events/`, `dom/uievents/`, `dom/commandhandler/`, `dom/ipc/`,
+    //      `dom/base/`, `dom/html/`, `dom/xul/`, `dom/webgpu/`, `dom/animation/`,
+    //      `dom/promise/`, `dom/abort/`, `dom/closewatcher/`, `dom/audiochannel/`,
+    //      `dom/media/{webaudio,mediasession,systemservices}/`,
+    //      `media/{libcubeb,libspeex_resampler}/`, `gfx/{layers,ipc,
+    //      webrender_bindings,wgpu_bindings,thebes,2d,src,config}/`,
+    //      `layout/{base,painting,generic,forms,style,xul,ipc,build}/`,
+    //      `parser/{html,htmlparser}/`, `caps/`, `components/antitracking/`) so
+    //      real human window moves/resizes, keyboard/mouse/pointer-lock input,
+    //      CoreAudio SFX/music, Metal WebGPU shaders, and HUD controls NEVER hit
+    //      surprise SIGTRAPs, while dead browser subsystems (SpiderMonkey JS,
+    //      dead WebIDL bindings, video/audio codecs, WebRTC, ANGLE/WebGL, SVG,
+    //      MathML, XSLT, Places, Extensions, ServiceWorkers, HTTP2/3/QUIC,
+    //      DevTools, Printing, ML/ONNX, etc.) remain aggressively clipped!
     auto isProtectedRuntimeModule = [](StringRef S) {
-      if (S.contains("widget/headless/")) {
+      if (S.contains("widget/headless/") || S.contains("gfx/skia/SkPDF")) {
         return false;
       }
       return S.contains("memory/build/") || S.contains("memory/mozalloc/") ||
@@ -583,10 +609,12 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
              S.ends_with("Zone.c") || S.ends_with("Zone.o") ||
              S.contains("libmozglue") ||
              S.contains("config/external/nspr/") ||
-             S.contains("third_party/sqlite3/src/") ||
+             S.contains("third_party/sqlite3/") ||
              S.contains("sqlite3.o") ||
              S.contains("/storage/") || S.starts_with("storage/") ||
              S.contains("modules/libpref/") ||
+             S.contains("modules/libjar/") ||
+             S.contains("/chrome/") || S.starts_with("chrome/") ||
              S.contains("netwerk/cookie/") ||
              S.contains("xpcom/io/") || S.contains("xpcom/ioutils/") ||
              S.contains("xpcom/threads/") || S.contains("xpcom/base/") ||
@@ -598,14 +626,70 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
              S.contains("components/startup/") ||
              S.contains("components/remote/") ||
              S.contains("components/commandlines/") ||
+             S.contains("components/windowwatcher/") ||
+             S.contains("components/satchel/") ||
+             S.contains("components/antitracking/") ||
+             S.contains("components/backgroundhangmonitor/") ||
+             S.contains("components/terminator/") ||
+             S.contains("components/glean/") ||
+             S.contains("xpfe/appshell/") ||
+             S.contains("docshell/base/") ||
              S.contains("browser/app/") || S.contains("nsBrowserApp") ||
              S.contains("startupcache/") ||
              S.contains("security/sandbox/") ||
              S.contains("nss/lib/") ||
              S.contains("hal/") ||
+             S.contains("caps/") ||
+             S.contains("js/src/gc/") ||
+             S.contains("Unified_cpp_js_src_gc") ||
+             S.contains("js/xpconnect/") ||
+             S.contains("dom/bindings/Unified_cpp_dom_bindings") ||
+             S.contains("editor/libeditor/") ||
+             S.contains("editor/txmgr/") ||
              S.contains("dom/webgpu_doom/") ||
+             S.contains("libwebgpu_doom_porf") ||
+             S.contains(".bundle.mjs") ||
              S.contains("widget/") ||
              S.contains("dom/events/") ||
+             S.contains("dom/uievents/") ||
+             S.contains("dom/commandhandler/") ||
+             S.contains("dom/ipc/") ||
+             S.contains("dom/base/") ||
+             S.contains("dom/html/") ||
+             S.contains("dom/xul/") ||
+             S.contains("dom/localstorage/") ||
+             S.contains("dom/quota/") ||
+             S.contains("dom/webgpu/") ||
+             S.contains("dom/audiochannel/") ||
+             S.contains("dom/animation/") ||
+             S.contains("dom/promise/") ||
+             S.contains("dom/abort/") ||
+             S.contains("dom/closewatcher/") ||
+             S.contains("dom/media/webaudio/") ||
+             S.contains("dom/media/mediasession/") ||
+             S.contains("dom/media/systemservices/") ||
+             S.contains("media/libcubeb/") ||
+             S.contains("media/libspeex_resampler/") ||
+             S.contains("gfx/layers/") ||
+             S.contains("gfx/ipc/") ||
+             S.contains("gfx/webrender_bindings/") ||
+             S.contains("gfx/wgpu_bindings/") ||
+             S.contains("gfx/thebes/") ||
+             S.contains("gfx/2d/") ||
+             S.contains("gfx/skia/") ||
+             S.contains("gfx/src/") ||
+             S.contains("gfx/config/") ||
+             S.contains("layout/base/") ||
+             S.contains("layout/painting/") ||
+             S.contains("layout/generic/") ||
+             S.contains("layout/forms/") ||
+             S.contains("layout/style/") ||
+             S.contains("layout/xul/") ||
+             S.contains("layout/ipc/") ||
+             S.contains("layout/build/") ||
+             S.contains("layout/Unified_cpp_layout") ||
+             S.contains("parser/html/") ||
+             S.contains("parser/htmlparser/") ||
              S.contains("ipc/glue/") ||
              S.contains("ipc/chromium/");
     };
@@ -617,8 +701,8 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
     bool isUnifiedBase = SrcBase.starts_with("Unified_");
     std::string ModRustCrate = extractRustCrateFromModuleName(ModName);
 
-    // Also protect tiny critical Rust concurrency, OS/Metal/audio, prefs,
-    // SQLite/storage, decompression, and error-handling crates from clipping.
+    // Also protect critical Rust concurrency, OS/Metal/WebGPU/WebRender/CSS/
+    // audio, prefs, SQLite/storage, decompression, and error-handling crates.
     auto isProtectedRustCrate = [](StringRef Crate) {
       if (Crate.empty()) return false;
       static const char *const kProtectedCrates[] = {
@@ -633,12 +717,26 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
           "encoding_rs", "encoding_glue", "encoding_c", "encoding_c_mem",
           "core_foundation", "core_text", "coreaudio_sys_utils",
           "objc2", "objc2_foundation", "objc2_quartz_core", "objc2_encode",
-          "objc2_av_foundation", "raw_window_metal",
+          "objc2_av_foundation", "objc2_metal", "raw_window_metal",
           "cubeb_core", "cubeb_backend", "cubeb_coreaudio",
           "audioipc2", "audioipc2_client", "audioipc2_server", "audio_mixer",
-          "qcms", "etagere", "wgpu_core_remote_types", "wgpu_types",
-          "wgpu_hal", "wgpu_core_remote", "wr_glyph_rasterizer",
-          "webrender_api", "webrender_bindings", "webrender_build",
+          "qcms", "etagere", "plane_split", "aa_stroke", "wpf_gpu_raster",
+          "wgpu_core_remote_types", "wgpu_types", "wgpu_hal",
+          "wgpu_core_remote", "wgpu_core", "wgpu_bindings", "naga",
+          "codespan_reporting", "half", "libm",
+          "wr_glyph_rasterizer", "webrender_api", "webrender_bindings",
+          "webrender_build", "webrender", "gleam", "swgl",
+          "style", "geckoservo", "cssparser", "selectors", "malloc_size_of",
+          "serde", "serde_core", "serde_json", "bincode", "bytes", "memchr",
+          "nserror", "gecko_trace", "gecko_tracing", "tracing", "tracing_core",
+          "runloop", "pollster", "futures_executor", "futures_util",
+          "getrandom", "errno", "libloading", "processtools", "scroll",
+          "glean_core", "firefox_on_glean", "glean", "fog_control", "jog",
+          "metrics_support", "uuid", "humantime", "base64", "hex",
+          "percent_encoding", "rand", "rand_core", "sha2", "seahash",
+          "simd_adler32", "simdutf8", "smallbitvec", "anyhow", "semver",
+          "serde_bytes", "serde_path_to_error", "dirs", "dirs_sys",
+          "sharded_slab", "interrupt_support", "font_types",
       };
       for (const char *c : kProtectedCrates) {
         if (Crate == c) return true;

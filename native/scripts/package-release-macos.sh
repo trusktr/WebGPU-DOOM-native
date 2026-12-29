@@ -19,6 +19,16 @@
 #       + corrupt `prefs.js` + corrupt `sessionCheckpoints.json` + torn WAL tail,
 #   (i) realistic browser `com.apple.quarantine` (`01c1`, post-"Open Anyway") kept
 #       intact across all bundle files during LaunchServices `open` launch,
+#   (j) real macOS AppKit/Cocoa interactive GUI torture test (`verify-interactive-gui.mjs`):
+#       moves & resizes the visible window across screen, sends real hardware-level
+#       NSEvent keyboard/mouse/scroll/modifier/pointer-lock/HUD/shader-editor events,
+#       starts a New Game & plays E1M1 for >=10s with live CoreAudio + Metal WebGPU,
+#       verifies the visible window stays on-screen at its new moved position via
+#       `CGWindowListCopyWindowInfo`, and exits cleanly via Cmd+Q,
+#   (k) real LaunchServices persistent logging (`open` with NO `--stdout`/`--stderr`):
+#       confirms `~/Library/Logs/WebGPU-DOOM/webgpu-doom.log` is created with the
+#       timestamped session header + live Metal WebGPU frames, and a second launch
+#       rotates the prior session cleanly to `webgpu-doom.prev.log`,
 # all asserting a REAL visible on-screen macOS window (`CGWindowListCopyWindowInfo`,
 # layer 0, >=400x300), sustained >=8s rendering with advancing Metal WebGPU frames
 # (#60 -> #180+), `js_eval_count=0`, zero profile dialogs, zero `[CLIP-TRAP]`,
@@ -595,17 +605,87 @@ run_launchservices_smoke \
   "" \
   "0"
 
+# 6j. Real macOS AppKit/Cocoa interactive GUI torture gate (window move/resize, real
+#     keyboard/mouse/pointer-lock/HUD/editor events, >=10s live E1M1 + CoreAudio + Cmd+Q)!
+echo "[package-macos] Smoke [interactive-gui-torture]: running real Cocoa window-move, keyboard, mouse & E1M1 gameplay torture..."
+INTERACTIVE_PROFILE="$WORK_DIR/interactive-profile-appdata"
+mkdir -p "$INTERACTIVE_PROFILE"
+node "$SCRIPT_DIR/verify-interactive-gui.mjs" \
+  --app "$EXTRACT_DIR/WebGPU-DOOM.app" \
+  --profile-dir "$INTERACTIVE_PROFILE" \
+  --log "$WORK_DIR/smoke-interactive-gui.log"
+
+# 6k. Real LaunchServices persistent logging & rotation test (Finder-equivalent `open`
+#     with NO `--stdout`/`--stderr`: verifies ~/Library/Logs/WebGPU-DOOM/webgpu-doom.log
+#     creation + header + WebGPU output, and rotation to webgpu-doom.prev.log on 2nd launch).
+LOG_TEST_HOME="$WORK_DIR/fake-home-logging"
+mkdir -p "$LOG_TEST_HOME"
+PERSIST_LOG="$LOG_TEST_HOME/Library/Logs/WebGPU-DOOM/webgpu-doom.log"
+PERSIST_PREV="$LOG_TEST_HOME/Library/Logs/WebGPU-DOOM/webgpu-doom.prev.log"
+run_persistent_log_launch() {
+  local run_label="$1"
+  echo "[package-macos] Smoke [$run_label]: launching without --stdout/--stderr to verify persistent file logging..."
+  open -n --env "HOME=$LOG_TEST_HOME" "$EXTRACT_DIR/WebGPU-DOOM.app"
+  SMOKE_PID=""
+  local ready=0
+  for _ in $(seq 1 120); do
+    if [[ -z "$SMOKE_PID" ]]; then
+      SMOKE_PID="$(pgrep -f "$EXTRACT_DIR/WebGPU-DOOM.app/Contents/MacOS/firefox" | head -n 1 || true)"
+    fi
+    if [[ -f "$PERSIST_LOG" ]] && grep -q "Queue::Submit frame #60" "$PERSIST_LOG" 2>/dev/null; then
+      ready=1
+      break
+    fi
+    sleep 0.25
+  done
+  if [[ "$ready" -ne 1 || -z "$SMOKE_PID" ]] || ! kill -0 "$SMOKE_PID" 2>/dev/null; then
+    echo "ERROR [$run_label]: Persistent log $PERSIST_LOG not populated with frame #60 (ready=$ready, pid=${SMOKE_PID:-NONE})!" >&2
+    cat "$PERSIST_LOG" >&2 2>/dev/null || true
+    exit 1
+  fi
+  assert_visible_window "$run_label" "$SMOKE_PID"
+  kill -TERM "$SMOKE_PID" 2>/dev/null || true
+  for _ in $(seq 1 20); do
+    kill -0 "$SMOKE_PID" 2>/dev/null || break
+    sleep 0.2
+  done
+  if kill -0 "$SMOKE_PID" 2>/dev/null; then
+    kill -KILL "$SMOKE_PID" 2>/dev/null || true
+  fi
+  SMOKE_PID=""
+  if ! grep -q "=== WebGPU-DOOM session start ===" "$PERSIST_LOG"; then
+    echo "ERROR [$run_label]: Missing timestamped session header in $PERSIST_LOG!" >&2
+    cat "$PERSIST_LOG" >&2 || true
+    exit 1
+  fi
+  assert_smoke_log_clean "$run_label" "$PERSIST_LOG" ""
+}
+run_persistent_log_launch "persistent-log-run1"
+PID1="$(awk '/^pid:/{print $2; exit}' "$PERSIST_LOG")"
+run_persistent_log_launch "persistent-log-run2"
+if [[ ! -s "$PERSIST_PREV" ]]; then
+  echo "ERROR [persistent-log-rotation]: Expected non-empty $PERSIST_PREV after 2nd launch!" >&2
+  exit 1
+fi
+PREV_PID="$(awk '/^pid:/{print $2; exit}' "$PERSIST_PREV")"
+PID2="$(awk '/^pid:/{print $2; exit}' "$PERSIST_LOG")"
+if [[ -z "$PID1" || "$PREV_PID" != "$PID1" || "$PID2" == "$PID1" ]]; then
+  echo "ERROR [persistent-log-rotation]: Log rotation PID mismatch (run1=$PID1, prev=$PREV_PID, run2=$PID2)!" >&2
+  exit 1
+fi
+echo "[package-macos] Smoke [persistent-log-rotation]: PASSED (webgpu-doom.log pid=$PID2, webgpu-doom.prev.log pid=$PREV_PID)!"
+
 if [[ -d "$DIAG_DIR" ]]; then
   find "$DIAG_DIR" -maxdepth 1 -name '*.ips' -print | sort > "$AFTER_IPS"
 else
   : > "$AFTER_IPS"
 fi
-NEW_IPS="$(comm -13 "$BEFORE_IPS" "$AFTER_IPS" | grep -iE 'firefox|webgpu|doom|gpu-helper|plugin-container' || true)"
+NEW_IPS="$(comm -13 "$BEFORE_IPS" "$AFTER_IPS" | grep -iE 'firefox|webgpu|doom|gpu-helper|plugin-container|nightly' || true)"
 if [[ -n "$NEW_IPS" ]]; then
   echo "ERROR: New crash report(s) generated during smoke launch: $NEW_IPS" >&2
   exit 1
 fi
-echo "[package-macos] ALL 9 Real-User LaunchServices, Window-Visibility, WAL-Recovery & Quarantine Smoke Tests PASSED (0 crashes, 0 traps, js_eval_count=0)!"
+echo "[package-macos] ALL 11 Real-User LaunchServices, Persistent Logging, Interactive GUI Torture, WAL-Recovery & Quarantine Smoke Tests PASSED (0 crashes, 0 traps, js_eval_count=0)!"
 
 # 7. Wrap verified .dmg inside .dmg.zip (clean flat zip without __MACOSX clutter)
 echo "[package-macos] Packing $DMG_NAME -> $ZIP_PATH ..."
