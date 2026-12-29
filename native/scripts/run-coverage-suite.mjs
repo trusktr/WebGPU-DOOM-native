@@ -1109,6 +1109,100 @@ async function main() {
         console.error(`[coverage-suite] Plain non-remote ${kind} FAILED: rendered60=${rendered60} exit=${JSON.stringify(exitInfo)}`);
       }
     }
+
+    // =========================================================================
+    // SESSION 5: Moved-Install-Path Dedicated-Profile & Legacy-Profile Switch
+    //            Exercises nsToolkitProfileService::SelectStartupProfile() when
+    //            profiles.ini / installs.ini already exist from a DIFFERENT
+    //            install path (simulating dev build -> /Applications, DMG ->
+    //            /Applications, or App Translocation) so nsIToolkitProfile::
+    //            GetRootDir() and profile fallback paths are always covered!
+    // =========================================================================
+    const movedAppData = path.join(opts.outDir, 'moved-app-data');
+    const movedCacheData = path.join(opts.outDir, 'moved-cache');
+    fs.rmSync(movedAppData, { recursive: true, force: true });
+    fs.rmSync(movedCacheData, { recursive: true, force: true });
+    fs.mkdirSync(path.join(movedAppData, 'Profiles', '8h1h5g0t.default-default'), { recursive: true });
+    fs.mkdirSync(path.join(movedAppData, 'Profiles', '5z6jsjxn.default'), { recursive: true });
+    fs.mkdirSync(movedCacheData, { recursive: true });
+    fs.writeFileSync(
+      path.join(movedAppData, 'profiles.ini'),
+      [
+        '[General]',
+        'StartWithLastProfile=1',
+        'Version=2',
+        '',
+        '[Profile0]',
+        'Name=default-default',
+        'IsRelative=1',
+        'Path=Profiles/8h1h5g0t.default-default',
+        '',
+        '[InstallDEADBEEF00001234]',
+        'Default=Profiles/8h1h5g0t.default-default',
+        'Locked=1',
+        '',
+        '[Profile1]',
+        'Name=default',
+        'IsRelative=1',
+        'Path=Profiles/5z6jsjxn.default',
+        'Default=1',
+        '',
+      ].join('\n')
+    );
+    fs.writeFileSync(
+      path.join(movedAppData, 'installs.ini'),
+      '[DEADBEEF00001234]\nDefault=Profiles/8h1h5g0t.default-default\nLocked=1\n'
+    );
+    const mlog = path.join(opts.outDir, 'plain-moved-install.log');
+    extraLogPaths.push(mlog);
+    phase('Session 5: Moved-install-path launch against existing installs.ini (guards nsIToolkitProfile::GetRootDir)');
+    const mOutFd = fs.openSync(mlog, 'w');
+    const mChild = spawn(opts.app, [], {
+      env: {
+        ...process.env,
+        ...envExtra,
+        MOZ_APP_DATA: movedAppData,
+        MOZ_LOCAL_APP_DATA: movedCacheData,
+        MOZ_NO_REMOTE: '1',
+      },
+      stdio: ['ignore', mOutFd, mOutFd],
+    });
+    let mExited = false;
+    let mExitInfo = null;
+    const mExitP = new Promise((resolve) => {
+      mChild.once('exit', (code, signal) => {
+        mExited = true;
+        mExitInfo = { code, signal };
+        resolve(mExitInfo);
+      });
+    });
+    const mDeadline = Date.now() + 25_000;
+    let mRendered60 = false;
+    while (Date.now() < mDeadline && !mExited) {
+      const txt = fs.readFileSync(mlog, 'utf8');
+      if (txt.includes('Queue::Submit frame #60')) {
+        mRendered60 = true;
+        break;
+      }
+      await sleep(250);
+    }
+    if (!mExited && mRendered60) {
+      await sleep(1000);
+    }
+    if (!mExited) {
+      mChild.kill('SIGTERM');
+      await Promise.race([mExitP, sleep(10_000)]);
+      if (!mExited) {
+        mChild.kill('SIGKILL');
+        await Promise.race([mExitP, sleep(2000)]);
+      }
+    }
+    fs.closeSync(mOutFd);
+    const mTxt = fs.readFileSync(mlog, 'utf8');
+    if (!mRendered60 || mTxt.includes('[CLIP-TRAP]') || !(mExitInfo?.code === 0 || mExitInfo?.signal === 'SIGTERM')) {
+      plainStandaloneOk = false;
+      console.error(`[coverage-suite] Session 5 moved-install-path FAILED: rendered60=${mRendered60} exit=${JSON.stringify(mExitInfo)}`);
+    }
   }
 
   // =========================================================================

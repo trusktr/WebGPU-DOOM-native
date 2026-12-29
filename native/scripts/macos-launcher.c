@@ -70,10 +70,26 @@ static void ensure_env_dir(const char *env_name, const char *home, const char *r
   }
 }
 
+static void ensure_env_default(const char *env_name, const char *default_val) {
+  const char *existing = getenv(env_name);
+  if (existing && existing[0] != '\0') {
+    return;
+  }
+  (void)setenv(env_name, default_val, 1);
+}
+
 int main(int argc, char **argv) {
   const char *home = resolve_home();
   ensure_env_dir("MOZ_APP_DATA", home, "Library/Application Support/WebGPU-DOOM");
   ensure_env_dir("MOZ_LOCAL_APP_DATA", home, "Library/Caches/WebGPU-DOOM");
+  // Keep one stable per-user profile regardless of app bundle path (mounted .dmg,
+  // ~/Downloads, /Applications, or macOS App Translocation randomized mounts),
+  // isolate our CFMessagePort remoting name from Firefox/Nightly, and allow
+  // seamless upgrades/downgrades between WebGPU-DOOM releases without triggering
+  // Firefox's dedicated-profile or downgrade modal dialogs.
+  ensure_env_default("MOZ_LEGACY_PROFILES", "1");
+  ensure_env_default("MOZ_ALLOW_DOWNGRADE", "1");
+  ensure_env_default("MOZ_APP_REMOTINGNAME", "webgpu-doom");
 
   char raw_exe[PATH_MAX];
   uint32_t raw_size = sizeof(raw_exe);
@@ -104,11 +120,16 @@ int main(int argc, char **argv) {
     perror("webgpu-doom: calloc");
     return 1;
   }
-  new_argv[0] = firefox_path;
+  int out_argc = 0;
+  new_argv[out_argc++] = firefox_path;
   for (int i = 1; i < argc; i++) {
-    new_argv[i] = argv[i];
+    // Strip legacy macOS LaunchServices/Finder Process Serial Number flags.
+    if (strncmp(argv[i], "-psn_", 5) == 0) {
+      continue;
+    }
+    new_argv[out_argc++] = argv[i];
   }
-  new_argv[argc] = NULL;
+  new_argv[out_argc] = NULL;
 
   execv(firefox_path, new_argv);
   fprintf(stderr, "webgpu-doom: execv(%s) failed: %s\n", firefox_path, strerror(errno));

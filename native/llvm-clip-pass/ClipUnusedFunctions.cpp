@@ -554,10 +554,47 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
     SmallPtrSet<const Function *, 32> SpecialKeep;
     collectGlobalCtorDtorFuncs(M, SpecialKeep);
 
+    StringRef ModName = M.getName();
     StringRef SrcFile = M.getSourceFileName();
+    // Never clip tiny critical runtime libraries & macOS startup/profile/lifecycle
+    // subsystems (~1,550 functions total across all 51 modules, <0.5 MiB):
+    //   1. 100% of libmozglue.dylib (mozjemalloc, Zone.c, mozalloc, dmd/logalloc,
+    //      mfbt, baseprofiler, misc futex/mutex/timestamp shims, fmt) — ~390 KiB
+    //      unclipped; clipping allocator slow paths (e.g. arena_t::TrimRunTail)
+    //      creates random-timing SIGTRAP landmines across volumes/workloads.
+    //   2. 100% of NSPR OS/file/lock/thread/time/string primitives.
+    //   3. 100% of Gecko startup, profile selection/migration, CLI, remote
+    //      instance, and macOS Cocoa widget/window/App-Translocation lifecycle
+    //      (toolkit/xre, toolkit/profile, components/startup|remote|commandlines,
+    //      widget/cocoa) — eliminates the entire class of moved-path / Finder /
+    //      App-Translocation / occlusion / Dock-reopen startup SIGTRAP crashes.
+    auto isProtectedRuntimeModule = [](StringRef S) {
+      if (S.contains("widget/headless/")) {
+        return false;
+      }
+      return S.contains("memory/build/") || S.contains("memory/mozalloc/") ||
+             S.contains("memory/replace/") || S.contains("mozglue") ||
+             S.contains("mfbt/") || S.contains("../misc/") ||
+             S.contains("../baseprofiler/") || S.contains("third_party/fmt/") ||
+             S.ends_with("Zone.c") || S.ends_with("Zone.o") ||
+             S.contains("libmozglue") ||
+             S.contains("config/external/nspr/") ||
+             S.contains("toolkit/xre/") || S.contains("/xre/") ||
+             S.contains("toolkit/profile/") || S.contains("/profile/") ||
+             S.contains("components/startup/") ||
+             S.contains("components/remote/") ||
+             S.contains("components/commandlines/") ||
+             S.contains("widget/") ||
+             S.contains("dom/events/") ||
+             S.contains("ipc/glue/");
+    };
+    if (isProtectedRuntimeModule(SrcFile) || isProtectedRuntimeModule(ModName)) {
+      return PreservedAnalyses::all();
+    }
+
     StringRef SrcBase = pathBasename(SrcFile);
     bool isUnifiedBase = SrcBase.starts_with("Unified_");
-    std::string ModRustCrate = extractRustCrateFromModuleName(M.getName());
+    std::string ModRustCrate = extractRustCrateFromModuleName(ModName);
 
     size_t TotalDefs = 0;
     size_t Clipped = 0;

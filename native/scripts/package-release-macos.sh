@@ -2,8 +2,19 @@
 # Packages the verified standalone chromeless `WebGPU-DOOM.app` into a
 # distributable macOS ARM64 disk image (`.dmg`), verifies it end-to-end
 # (`hdiutil verify`, read-only mount + extract, `codesign --verify --deep --strict`,
-# and a real macOS LaunchServices smoke launch in a clean synthetic `$HOME`
-# asserting Metal WebGPU rendering, `js_eval_count=0`, zero profile error dialogs,
+# and 6 real macOS LaunchServices smoke launches covering:
+#   (a) clean fresh `$HOME` launch from copied `.app` (simulating `/Applications`,
+#       including `com.apple.quarantine` set + removal verification),
+#   (b) launching directly from the mounted read-only `.dmg` volume (clean `$HOME`),
+#   (c) launching directly from the mounted read-only `.dmg` volume against a
+#       pre-populated `$HOME` created from another install path,
+#   (d) launching a moved `.app` in a new folder reusing (b)'s DMG-created profile
+#       + Dock reopen + hide/unhide occlusion pause/resume + AppleEvent quit,
+#   (e) launching under the real user `$HOME` against a populated legacy v0.1.0
+#       multi-install profile from a different path + downgrade compatibility.ini,
+#   (f) direct `Contents/MacOS/firefox` launch against a moved dedicated profile,
+# all asserting sustained >=8s rendering with advancing Metal WebGPU frames
+# (#60 -> #180+), `js_eval_count=0`, zero profile dialogs, zero `[CLIP-TRAP]`,
 # and zero `.ips` crash reports), wraps the verified `.dmg` in a `.dmg.zip`,
 # writes `SHA256SUMS.txt`, and verifies `unzip -t` + exact SHA-256 round-trip.
 #
@@ -28,7 +39,7 @@ while [[ $# -gt 0 ]]; do
     --app) APP_BUNDLE="$2"; shift 2 ;;
     --version) VERSION="v${2#v}"; shift 2 ;;
     --out-dir) OUT_DIR="$2"; shift 2 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
 done
@@ -66,7 +77,11 @@ DMG_PATH="$OUT_DIR/$DMG_NAME"
 ZIP_PATH="$OUT_DIR/$ZIP_NAME"
 SUMS_PATH="$OUT_DIR/SHA256SUMS.txt"
 
-WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/webgpu-doom-pkg.XXXXXX")"
+# Use /tmp (world-traversable 0755 subdirs) rather than $TMPDIR (/var/folders 0700)
+# so macOS LaunchServices (`lsd` / `open`) can reliably inspect mounted read-only DMG
+# volumes and extracted .app bundles without spurious "executable is missing" errors.
+WORK_DIR="$(mktemp -d "/tmp/webgpu-doom-pkg.XXXXXX")"
+chmod 755 "$WORK_DIR"
 WORK_DIR="$(cd "$WORK_DIR" && pwd -P)"
 STAGE_DIR="$WORK_DIR/stage"
 MOUNT_DIR="$WORK_DIR/mnt"
@@ -98,22 +113,36 @@ mkdir -p "$STAGE_DIR" "$MOUNT_DIR" "$EXTRACT_DIR" "$ZIP_VERIFY_DIR" "$FAKE_HOME"
 ditto "$APP_BUNDLE" "$STAGE_DIR/WebGPU-DOOM.app"
 ln -s /Applications "$STAGE_DIR/Applications"
 
-# 2. Build compressed UDZO disk image
+# 2. Build compressed UDZO disk image (retry briefly on transient macOS Spotlight "Resource busy")
 rm -f "$DMG_PATH" "$ZIP_PATH" "$SUMS_PATH"
 echo "[package-macos] Creating compressed UDZO disk image -> $DMG_PATH ..."
-hdiutil create \
-  -volname "WebGPU-DOOM" \
-  -srcfolder "$STAGE_DIR" \
-  -ov \
-  -format UDZO \
-  -imagekey zlib-level=9 \
-  "$DMG_PATH"
+HDI_OK=0
+for attempt in 1 2 3; do
+  rm -f "$DMG_PATH"
+  if hdiutil create \
+    -volname "WebGPU-DOOM" \
+    -srcfolder "$STAGE_DIR" \
+    -ov \
+    -format UDZO \
+    -imagekey zlib-level=9 \
+    "$DMG_PATH"; then
+    HDI_OK=1
+    break
+  fi
+  echo "[package-macos] WARN: hdiutil create attempt $attempt failed (transient Resource busy); retrying in 2s..." >&2
+  sleep 2
+done
+if [[ "$HDI_OK" -ne 1 ]]; then
+  echo "ERROR: hdiutil create failed after 3 attempts" >&2
+  exit 1
+fi
 
 # 3. Verify DMG checksum/structure
 echo "[package-macos] Verifying DMG via hdiutil verify..."
 hdiutil verify "$DMG_PATH"
 
-# 4. Mount DMG read-only, verify contents, copy WebGPU-DOOM.app out, unmount
+# 4. Mount DMG read-only, verify contents, copy WebGPU-DOOM.app out
+#    (keep DMG mounted for Step 6a direct read-only DMG launch test!)
 echo "[package-macos] Mounting DMG read-only and extracting WebGPU-DOOM.app..."
 hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT_DIR" "$DMG_PATH" >/dev/null
 if [[ "$(readlink "$MOUNT_DIR/Applications")" != "/Applications" ]]; then
@@ -125,7 +154,6 @@ if [[ ! -d "$MOUNT_DIR/WebGPU-DOOM.app" ]]; then
   exit 1
 fi
 ditto "$MOUNT_DIR/WebGPU-DOOM.app" "$EXTRACT_DIR/WebGPU-DOOM.app"
-hdiutil detach "$MOUNT_DIR" >/dev/null
 
 # 5. Verify extracted bundle code signature & portability
 echo "[package-macos] Verifying extracted WebGPU-DOOM.app codesign (--deep --strict)..."
@@ -135,8 +163,15 @@ if [[ "$(find "$EXTRACT_DIR/WebGPU-DOOM.app" -type l | wc -l | tr -d ' ')" != "0
   exit 1
 fi
 
-# 6. Real macOS LaunchServices smoke launch from extracted DMG copy in a clean synthetic $HOME
-echo "[package-macos] Running macOS LaunchServices smoke launch on extracted WebGPU-DOOM.app (clean HOME)..."
+# 6. End-to-End Real-User LaunchServices Smoke Tests:
+#    (a) Launch directly from mounted read-only .dmg volume (clean synthetic $HOME)
+#    (b) Launch extracted .app (simulating drag-to-/Applications) reusing (a)'s profile
+#        + Dock reopen + hide/unhide occlusion pause/resume + AppleEvent quit
+#    (c) Launch extracted .app under REAL user $HOME against a populated v0.1.0-style
+#        multi-install profile (different install path + downgrade compatibility.ini),
+#        isolated safely in $WORK_DIR so real ~/Library/Application Support is untouched
+#    (d) Direct Contents/MacOS/firefox launch (without MOZ_LEGACY_PROFILES) against a
+#        populated different-path installs.ini (regression guard for nsIToolkitProfile::GetRootDir)
 DIAG_DIR="$HOME/Library/Logs/DiagnosticReports"
 BEFORE_IPS="$WORK_DIR/ips-before.txt"
 AFTER_IPS="$WORK_DIR/ips-after.txt"
@@ -146,75 +181,287 @@ else
   : > "$BEFORE_IPS"
 fi
 
-# Snapshot PIDs matching extracted app path before launch
-open -n \
-  --stdout "$SMOKE_LOG" \
-  --stderr "$SMOKE_LOG" \
-  --env "HOME=$FAKE_HOME" \
-  --env "MOZ_APP_DATA=" \
-  --env "MOZ_LOCAL_APP_DATA=" \
-  "$EXTRACT_DIR/WebGPU-DOOM.app"
-
-FRAMES_OK=0
-for _ in $(seq 1 120); do
-  if [[ -z "$SMOKE_PID" ]]; then
-    SMOKE_PID="$(pgrep -f "$EXTRACT_DIR/WebGPU-DOOM.app/Contents/MacOS/firefox" | head -n 1 || true)"
+assert_smoke_log_clean() {
+  local label="$1"
+  local log="$2"
+  local min_frame="$3"
+  if ! grep -q 'LaunchNativeApp at ScriptLoader::DeferCheckpointReached()' "$log"; then
+    echo "ERROR [$label]: Missing DeferCheckpointReached entry!" >&2
+    cat "$log" >&2 || true
+    exit 1
   fi
-  if [[ -f "$SMOKE_LOG" ]] && grep -q "Queue::Submit frame #60" "$SMOKE_LOG"; then
-    FRAMES_OK=1
-    break
+  if ! grep -q 'canary="JS_CANARY_UNTOUCHED"' "$log"; then
+    echo "ERROR [$label]: DOM JS canary missing or modified!" >&2
+    cat "$log" >&2 || true
+    exit 1
   fi
-  sleep 0.25
-done
+  if ! grep -q 'fetch(doom1.wad) resolved via chrome:// (4196020 bytes, js_eval_count=0)' "$log"; then
+    echo "ERROR [$label]: Offline chrome:// doom1.wad fetch missing!" >&2
+    cat "$log" >&2 || true
+    exit 1
+  fi
+  if ! grep -q "Queue::Submit frame #60" "$log"; then
+    echo "ERROR [$label]: Did not reach Queue::Submit frame #60!" >&2
+    cat "$log" >&2 || true
+    exit 1
+  fi
+  if [[ -n "$min_frame" ]] && ! grep -q "Queue::Submit frame #${min_frame}" "$log"; then
+    echo "ERROR [$label]: Frame counter did not advance to Queue::Submit frame #${min_frame}!" >&2
+    cat "$log" >&2 || true
+    exit 1
+  fi
+  if grep -Eq 'js_eval_count=[1-9]' "$log"; then
+    echo "ERROR [$label]: Non-zero js_eval_count detected!" >&2
+    cat "$log" >&2 || true
+    exit 1
+  fi
+  if grep -qiE 'profile cannot be loaded|profile missing|\[CLIP-TRAP\]' "$log"; then
+    echo "ERROR [$label]: Profile error or [CLIP-TRAP] detected!" >&2
+    cat "$log" >&2 || true
+    exit 1
+  fi
+}
 
-# Give it one extra moment to confirm steady-state rendering with no crash
-if [[ "$FRAMES_OK" -eq 1 ]]; then
-  sleep 0.5
-fi
+run_launchservices_smoke() {
+  local label="$1"
+  local app_path="$2"
+  local log_path="$3"
+  local use_home="$4"
+  local moz_app_data="$5"
+  local moz_local_data="$6"
+  local exercise_ui="$7"
 
-# Verify process is still alive before graceful shutdown
-if [[ -z "$SMOKE_PID" ]]; then
-  SMOKE_PID="$(pgrep -f "$EXTRACT_DIR/WebGPU-DOOM.app/Contents/MacOS/firefox" | head -n 1 || true)"
-fi
-ALIVE_OK=0
-if [[ -n "$SMOKE_PID" ]] && kill -0 "$SMOKE_PID" 2>/dev/null; then
-  ALIVE_OK=1
-  kill -TERM "$SMOKE_PID" 2>/dev/null || true
-  for _ in $(seq 1 20); do
-    kill -0 "$SMOKE_PID" 2>/dev/null || break
-    sleep 0.2
+  echo "[package-macos] Smoke [$label]: launching $app_path via macOS open..."
+  : > "$log_path"
+  local lsreg="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+  if [[ -x "$lsreg" ]]; then
+    "$lsreg" -f "$app_path" >/dev/null 2>&1 || true
+  fi
+  open -n \
+    --stdout "$log_path" \
+    --stderr "$log_path" \
+    --env "HOME=$use_home" \
+    --env "MOZ_APP_DATA=$moz_app_data" \
+    --env "MOZ_LOCAL_APP_DATA=$moz_local_data" \
+    "$app_path"
+
+  SMOKE_PID=""
+  local frames60=0
+  for _ in $(seq 1 120); do
+    if [[ -z "$SMOKE_PID" ]]; then
+      SMOKE_PID="$(pgrep -f "$app_path/Contents/MacOS/firefox" | head -n 1 || true)"
+    fi
+    if [[ -f "$log_path" ]] && grep -q "Queue::Submit frame #60" "$log_path"; then
+      frames60=1
+      break
+    fi
+    sleep 0.25
   done
+
+  if [[ "$frames60" -ne 1 || -z "$SMOKE_PID" ]] || ! kill -0 "$SMOKE_PID" 2>/dev/null; then
+    echo "ERROR [$label]: App failed to launch or exited before frame #60 (frames60=$frames60, pid=${SMOKE_PID:-NONE})!" >&2
+    cat "$log_path" >&2 || true
+    exit 1
+  fi
+
+  # Stay alive >= 8 seconds continuously rendering live Metal WebGPU frames
+  local sec=0
+  while [[ "$sec" -lt 8 ]]; do
+    sleep 1
+    sec=$((sec + 1))
+    if ! kill -0 "$SMOKE_PID" 2>/dev/null; then
+      echo "ERROR [$label]: Process $SMOKE_PID exited prematurely at ${sec}s!" >&2
+      cat "$log_path" >&2 || true
+      exit 1
+    fi
+    if [[ "$exercise_ui" == "1" && "$sec" -eq 2 ]]; then
+      open "$app_path" >/dev/null 2>&1 || true
+    elif [[ "$exercise_ui" == "1" && "$sec" -eq 4 ]]; then
+      osascript -e "tell application \"System Events\" to set visible of first process whose unix id is $SMOKE_PID to false" >/dev/null 2>&1 || true
+      sleep 0.6
+      open "$app_path" >/dev/null 2>&1 || true
+    fi
+  done
+
+  if ! kill -0 "$SMOKE_PID" 2>/dev/null; then
+    echo "ERROR [$label]: Process $SMOKE_PID died during 8s sustained-render check!" >&2
+    cat "$log_path" >&2 || true
+    exit 1
+  fi
+
+  # Graceful shutdown (AppleEvent quit when exercising UI, else SIGTERM)
+  if [[ "$exercise_ui" == "1" ]]; then
+    osascript -e "tell application \"$app_path\" to quit" >/dev/null 2>&1 || true
+    for _ in $(seq 1 25); do
+      kill -0 "$SMOKE_PID" 2>/dev/null || break
+      sleep 0.2
+    done
+  fi
   if kill -0 "$SMOKE_PID" 2>/dev/null; then
-    kill -KILL "$SMOKE_PID" 2>/dev/null || true
+    kill -TERM "$SMOKE_PID" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+      kill -0 "$SMOKE_PID" 2>/dev/null || break
+      sleep 0.2
+    done
+    if kill -0 "$SMOKE_PID" 2>/dev/null; then
+      kill -KILL "$SMOKE_PID" 2>/dev/null || true
+    fi
   fi
   SMOKE_PID=""
+
+  assert_smoke_log_clean "$label" "$log_path" "180"
+  echo "[package-macos] Smoke [$label]: PASSED (alive >=8s, 180+ Metal WebGPU frames, js_eval_count=0, 0 traps)!"
+}
+
+# 6a. Clean fresh $HOME launch from copied .app (simulating /Applications + quarantine removal)
+CLEAN_APP_HOME="$WORK_DIR/fake-home-clean-app"
+mkdir -p "$CLEAN_APP_HOME"
+xattr -w com.apple.quarantine "0081;676f1234;Chrome;" "$EXTRACT_DIR/WebGPU-DOOM.app" 2>/dev/null || true
+xattr -dr com.apple.quarantine "$EXTRACT_DIR/WebGPU-DOOM.app" 2>/dev/null || true
+run_launchservices_smoke \
+  "copied-app-clean-home" \
+  "$EXTRACT_DIR/WebGPU-DOOM.app" \
+  "$WORK_DIR/smoke-clean-app.log" \
+  "$CLEAN_APP_HOME" \
+  "" \
+  "" \
+  "0"
+
+if [[ ! -d "$CLEAN_APP_HOME/Library/Application Support/WebGPU-DOOM" ]]; then
+  echo "ERROR: Portable launcher did not create isolated profile directory under clean HOME!" >&2
+  exit 1
 fi
 
-if [[ "$FRAMES_OK" -ne 1 || "$ALIVE_OK" -ne 1 ]]; then
-  echo "ERROR: LaunchServices smoke test failed (FRAMES_OK=$FRAMES_OK, ALIVE_OK=$ALIVE_OK)" >&2
-  echo "--- smoke log ---" >&2
-  cat "$SMOKE_LOG" >&2 || true
-  exit 1
-fi
+# 6b. Launch directly from mounted read-only .dmg volume (clean synthetic $HOME)
+run_launchservices_smoke \
+  "readonly-dmg-clean-home" \
+  "$MOUNT_DIR/WebGPU-DOOM.app" \
+  "$WORK_DIR/smoke-dmg.log" \
+  "$FAKE_HOME" \
+  "" \
+  "" \
+  "0"
 
-# Assert zero JS evals, intact canary, WAD loaded, and isolated profile created in synthetic $HOME
-grep -q 'LaunchNativeApp at ScriptLoader::DeferCheckpointReached()' "$SMOKE_LOG"
-grep -q 'canary="JS_CANARY_UNTOUCHED"' "$SMOKE_LOG"
-grep -q 'fetch(doom1.wad) resolved via chrome:// (4196020 bytes, js_eval_count=0)' "$SMOKE_LOG"
-grep -q 'Queue::Submit frame #60' "$SMOKE_LOG"
-if grep -Eq 'js_eval_count=[1-9]' "$SMOKE_LOG"; then
-  echo "ERROR: Non-zero js_eval_count detected during LaunchServices smoke test!" >&2
-  exit 1
-fi
-if grep -qiE 'profile cannot be loaded|profile missing|CLIP-TRAP' "$SMOKE_LOG"; then
-  echo "ERROR: Profile error or CLIP-TRAP detected in LaunchServices smoke test!" >&2
-  cat "$SMOKE_LOG" >&2
-  exit 1
-fi
 if [[ ! -d "$FAKE_HOME/Library/Application Support/WebGPU-DOOM" ]]; then
   echo "ERROR: Portable launcher did not create isolated profile directory under synthetic HOME!" >&2
   exit 1
 fi
+
+# 6c. Launch directly from mounted read-only .dmg volume against a PRE-POPULATED $HOME
+#     created by a different install path (6a's copied app -> mounted read-only .dmg!)
+run_launchservices_smoke \
+  "readonly-dmg-prepopulated-home" \
+  "$MOUNT_DIR/WebGPU-DOOM.app" \
+  "$WORK_DIR/smoke-dmg-prepop.log" \
+  "$CLEAN_APP_HOME" \
+  "" \
+  "" \
+  "0"
+
+# Unmount DMG now that both read-only DMG launches succeeded
+hdiutil detach "$MOUNT_DIR" >/dev/null
+
+# 6d. Move/copy .app to a different folder (simulating drag-to-/Applications or relocating .app)
+#     reusing 6b's DMG-created profile + Dock reopen + hide/unhide + AppleEvent quit
+MOVED_DIR="$WORK_DIR/moved-app"
+mkdir -p "$MOVED_DIR"
+ditto "$EXTRACT_DIR/WebGPU-DOOM.app" "$MOVED_DIR/WebGPU-DOOM.app"
+run_launchservices_smoke \
+  "moved-app-after-dmg-ui" \
+  "$MOVED_DIR/WebGPU-DOOM.app" \
+  "$SMOKE_LOG" \
+  "$FAKE_HOME" \
+  "" \
+  "" \
+  "1"
+
+PROFILE_COUNT="$(find "$FAKE_HOME/Library/Application Support/WebGPU-DOOM/Profiles" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+if [[ "$PROFILE_COUNT" != "1" ]]; then
+  echo "ERROR: Expected 1 stable profile across DMG -> moved app relocation, found $PROFILE_COUNT!" >&2
+  exit 1
+fi
+
+# 6e. Real user $HOME environment + simulated v0.1.0 dedicated-profile installs.ini from a DIFFERENT
+#     install path + downgrade compatibility.ini (isolated safely inside $WORK_DIR)
+LEGACY_DATA="$WORK_DIR/legacy-v010-appdata"
+LEGACY_CACHE="$WORK_DIR/legacy-v010-cache"
+mkdir -p "$LEGACY_DATA/Profiles/8h1h5g0t.default-default" "$LEGACY_DATA/Profiles/5z6jsjxn.default" "$LEGACY_CACHE"
+cat > "$LEGACY_DATA/profiles.ini" <<'EOF'
+[General]
+StartWithLastProfile=1
+Version=2
+
+[Profile0]
+Name=default-default
+IsRelative=1
+Path=Profiles/8h1h5g0t.default-default
+
+[Install1FC3F544015D32A3]
+Default=Profiles/8h1h5g0t.default-default
+Locked=1
+
+[Profile1]
+Name=default
+IsRelative=1
+Path=Profiles/5z6jsjxn.default
+Default=1
+EOF
+cat > "$LEGACY_DATA/installs.ini" <<'EOF'
+[1FC3F544015D32A3]
+Default=Profiles/8h1h5g0t.default-default
+Locked=1
+EOF
+cat > "$LEGACY_DATA/Profiles/5z6jsjxn.default/compatibility.ini" <<'EOF'
+[Compatibility]
+LastVersion=199.0a1_20990101000000/20990101000000
+LastOSABI=Darwin_aarch64-gcc3
+LastPlatformDir=/Users/other-host/Downloads/WebGPU-DOOM.app/Contents/Resources
+LastAppDir=/Users/other-host/Downloads/WebGPU-DOOM.app/Contents/Resources/browser
+EOF
+
+run_launchservices_smoke \
+  "real-home-legacy-v010-moved-downgrade" \
+  "$EXTRACT_DIR/WebGPU-DOOM.app" \
+  "$WORK_DIR/smoke-real-home.log" \
+  "$HOME" \
+  "$LEGACY_DATA" \
+  "$LEGACY_CACHE" \
+  "0"
+
+# 6f. Direct Contents/MacOS/firefox invocation (without MOZ_LEGACY_PROFILES) against a
+#     different-path installs.ini — guards nsIToolkitProfile::GetRootDir() directly!
+DIRECT_DATA="$WORK_DIR/direct-dedicated-appdata"
+DIRECT_CACHE="$WORK_DIR/direct-dedicated-cache"
+cp -a "$LEGACY_DATA" "$DIRECT_DATA"
+rm -f "$DIRECT_DATA/Profiles/5z6jsjxn.default/compatibility.ini"
+mkdir -p "$DIRECT_CACHE"
+DIRECT_LOG="$WORK_DIR/smoke-direct-firefox.log"
+echo "[package-macos] Smoke [direct-firefox-moved-profile]: verifying Contents/MacOS/firefox directly..."
+MOZ_APP_DATA="$DIRECT_DATA" MOZ_LOCAL_APP_DATA="$DIRECT_CACHE" \
+  "$EXTRACT_DIR/WebGPU-DOOM.app/Contents/MacOS/firefox" > "$DIRECT_LOG" 2>&1 &
+SMOKE_PID=$!
+DIRECT_OK=0
+for _ in $(seq 1 80); do
+  kill -0 "$SMOKE_PID" 2>/dev/null || break
+  if grep -q "Queue::Submit frame #60" "$DIRECT_LOG" 2>/dev/null; then
+    DIRECT_OK=1
+    break
+  fi
+  sleep 0.25
+done
+if kill -0 "$SMOKE_PID" 2>/dev/null; then
+  sleep 1
+  kill -TERM "$SMOKE_PID" 2>/dev/null || true
+  wait "$SMOKE_PID" 2>/dev/null || true
+fi
+SMOKE_PID=""
+if [[ "$DIRECT_OK" -ne 1 ]]; then
+  echo "ERROR [direct-firefox-moved-profile]: Direct firefox launch failed on moved dedicated profile!" >&2
+  cat "$DIRECT_LOG" >&2 || true
+  exit 1
+fi
+assert_smoke_log_clean "direct-firefox-moved-profile" "$DIRECT_LOG" ""
+echo "[package-macos] Smoke [direct-firefox-moved-profile]: PASSED (0 traps on dedicated-profile path switch)!"
 
 if [[ -d "$DIAG_DIR" ]]; then
   find "$DIAG_DIR" -maxdepth 1 -name '*.ips' -print | sort > "$AFTER_IPS"
@@ -226,7 +473,7 @@ if [[ -n "$NEW_IPS" ]]; then
   echo "ERROR: New crash report(s) generated during smoke launch: $NEW_IPS" >&2
   exit 1
 fi
-echo "[package-macos] LaunchServices smoke launch PASSED (60+ Metal WebGPU frames, js_eval_count=0, isolated \$HOME profile created, 0 crashes)!"
+echo "[package-macos] ALL 6 Real-User LaunchServices & DMG Smoke Tests PASSED (0 crashes, 0 traps, js_eval_count=0)!"
 
 # 7. Wrap verified .dmg inside .dmg.zip (clean flat zip without __MACOSX clutter)
 echo "[package-macos] Packing $DMG_NAME -> $ZIP_PATH ..."

@@ -6,7 +6,7 @@ Standalone native macOS ARM64 application build for [`greggman/WebGPU-DOOM`](htt
 - **Zero JS execution on `about:webgpu-doom`**: SpiderMonkey JIT backends are compiled out (`--disable-jit` / `JS_CODEGEN_NONE=1`), `Document::IsScriptEnabled()` returns `false`, CSP sets `script-src 'none'`, two canary `<script>` traps stay untouched (`JS_CANARY_UNTOUCHED`), and `ScriptLoader::EvaluateScriptElement()` enforces `js_eval_count = 0` via `MOZ_RELEASE_ASSERT`.
 - **WebGPU-only native archive**: `native/doom/entry.ts` targets `WebGPU-DOOM/src/main-postprocess.ts` with `import.meta.LITE = false` and an esbuild metafile assertion guaranteeing **0 WebGL2 files** enter `libwebgpu_doom_porf.a`.
 - **Chromeless standalone desktop window**: Firefox's browser chrome (`browser.xhtml`, tab strip, URL bar, `BrowserGlue`, `SessionStore`, `Places`, `AddonManager`, `DevToolsStartup`) is replaced with a locked-down full-bleed `chrome://webgpu-doom/content/shell.xhtml` game window.
-- **8.2× smaller via 3-layer coverage-guided pruning**: Shrinks from a **425 MiB** baseline Gecko bundle down to a **52 MiB (`51.39 MiB` real bytes, 66 files, 0 symlinks; `24.21 MiB` `.dmg.zip` download)** self-contained, portable, ad-hoc codesigned `WebGPU-DOOM.app` — including the embedded **4.00 MiB `doom1.wad`**, native Porffor AOT DOOM, all 32 live Metal WGSL post-process shaders, Per-Object Filters, Water PBR, BYO-WAD loader, Controls popover, Touch/Mobile config sheet, Automap, and native Web Audio (SFX + OPL2 music).
+- **8.0× smaller via 3-layer coverage-guided pruning**: Shrinks from a **425 MiB** baseline Gecko bundle down to a **53 MiB (`53.02 MiB` real bytes, 66 files, 0 symlinks; `25.02 MiB` `.dmg.zip` download)** self-contained, portable, ad-hoc codesigned `WebGPU-DOOM.app` — including the embedded **4.00 MiB `doom1.wad`**, native Porffor AOT DOOM, all 32 live Metal WGSL post-process shaders, Per-Object Filters, Water PBR, BYO-WAD loader, Controls popover, Touch/Mobile config sheet, Automap, and native Web Audio (SFX + OPL2 music).
 
 ---
 
@@ -14,8 +14,8 @@ Standalone native macOS ARM64 application build for [`greggman/WebGPU-DOOM`](htt
 
 Pre-built standalone binaries are published on the [**Releases**](https://github.com/trusktr/WebGPU-DOOM-native/releases) page:
 
-1. Download **`WebGPU-DOOM-v0.1.0-macos-arm64.dmg.zip`** (`~24.2 MiB`, macOS 11+ on Apple Silicon M1/M2/M3/M4) from the [latest release](https://github.com/trusktr/WebGPU-DOOM-native/releases/latest) (optional: verify against `SHA256SUMS.txt` with `shasum -a 256 -c SHA256SUMS.txt`).
-2. Unzip the archive and open **`WebGPU-DOOM-v0.1.0-macos-arm64.dmg`**, then drag **`WebGPU-DOOM.app`** into **`Applications`**.
+1. Download **`WebGPU-DOOM-v0.1.1-macos-arm64.dmg.zip`** (`~25.0 MiB`, macOS 11+ on Apple Silicon M1/M2/M3/M4) from the [latest release](https://github.com/trusktr/WebGPU-DOOM-native/releases/latest) (optional: verify against `SHA256SUMS.txt` with `shasum -a 256 -c SHA256SUMS.txt`).
+2. Unzip the archive and open **`WebGPU-DOOM-v0.1.1-macos-arm64.dmg`**, then drag **`WebGPU-DOOM.app`** into **`Applications`**.
 3. **First-launch Gatekeeper note (ad-hoc signed build)**: Because this release is ad-hoc signed rather than Apple Developer notarized, macOS Gatekeeper may block the first launch from Finder. Clear the download quarantine attribute after copying to `/Applications`:
    ```sh
    xattr -dr com.apple.quarantine /Applications/WebGPU-DOOM.app
@@ -47,7 +47,7 @@ Pre-built standalone binaries are published on the [**Releases**](https://github
         │  + 3-Layer Coverage-Guided Pruning (mozconfig -Oz + Cross-ThinLTO
         │    + LLVM 23 ClipUnusedFunctionsPass + minimal DEFLATE-9 omni.ja)
         ▼
-  WebGPU-DOOM.app (52 MiB / 51.34 MiB real bytes, 65 files, 0 symlinks)
+  WebGPU-DOOM.app (53 MiB / 53.02 MiB real bytes, 66 files, 0 symlinks)
     ├── Chromeless shell.xhtml (locked to about:webgpu-doom, 0 browser chrome)
     ├── HTML5 parser + Stylo CSS on staged WebGPU-DOOM/index.html + style.css
     ├── Entry invoked at ScriptLoader::DeferCheckpointReached() (js_eval_count = 0)
