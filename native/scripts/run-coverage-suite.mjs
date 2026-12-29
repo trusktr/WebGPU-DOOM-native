@@ -1203,6 +1203,96 @@ async function main() {
       plainStandaloneOk = false;
       console.error(`[coverage-suite] Session 5 moved-install-path FAILED: rendered60=${mRendered60} exit=${JSON.stringify(mExitInfo)}`);
     }
+
+    // =========================================================================
+    // SESSION 6: Unclean SIGKILL SQLite WAL & Corrupt Prefs Crash Recovery
+    //            Guards SQLite WAL replay (walDecodeFrame / walIndexRecover),
+    //            mozStorage recovery, prefs_parser error recovery, and JSON
+    //            checkpoint error recovery after sudden process death/force-quit.
+    // =========================================================================
+    const walAppData = path.join(opts.outDir, 'wal-recovery-app-data');
+    const walCacheData = path.join(opts.outDir, 'wal-recovery-cache');
+    fs.rmSync(walAppData, { recursive: true, force: true });
+    fs.rmSync(walCacheData, { recursive: true, force: true });
+    fs.mkdirSync(walAppData, { recursive: true });
+    fs.mkdirSync(walCacheData, { recursive: true });
+    const walSeedLog = path.join(opts.outDir, 'plain-wal-seed.log');
+    const walRecLog = path.join(opts.outDir, 'plain-wal-recover.log');
+    extraLogPaths.push(walSeedLog, walRecLog);
+    phase('Session 6: Unclean SIGKILL crash-recovery (SQLite WAL replay + corrupt prefs recovery)');
+    {
+      // 6a. Start fresh, wait ~1.2s so SQLite WAL files are open/dirty, then SIGKILL
+      const sFd = fs.openSync(walSeedLog, 'w');
+      const sChild = spawn(opts.app, [], {
+        env: {
+          ...process.env,
+          ...envExtra,
+          MOZ_APP_DATA: walAppData,
+          MOZ_LOCAL_APP_DATA: walCacheData,
+          MOZ_LEGACY_PROFILES: '1',
+          MOZ_ALLOW_DOWNGRADE: '1',
+          MOZ_NO_REMOTE: '1',
+        },
+        stdio: ['ignore', sFd, sFd],
+      });
+      await sleep(1200);
+      if (sChild.exitCode === null) {
+        sChild.kill('SIGKILL');
+        await new Promise((r) => sChild.once('exit', r));
+      }
+      fs.closeSync(sFd);
+
+      // 6b. Relaunch on the uncleanly killed profile and verify full render + clean shutdown
+      const rFd = fs.openSync(walRecLog, 'w');
+      const rChild = spawn(opts.app, [], {
+        env: {
+          ...process.env,
+          ...envExtra,
+          MOZ_APP_DATA: walAppData,
+          MOZ_LOCAL_APP_DATA: walCacheData,
+          MOZ_LEGACY_PROFILES: '1',
+          MOZ_ALLOW_DOWNGRADE: '1',
+          MOZ_NO_REMOTE: '1',
+        },
+        stdio: ['ignore', rFd, rFd],
+      });
+      let rExited = false;
+      let rExitInfo = null;
+      const rExitP = new Promise((resolve) => {
+        rChild.once('exit', (code, signal) => {
+          rExited = true;
+          rExitInfo = { code, signal };
+          resolve(rExitInfo);
+        });
+      });
+      const rDeadline = Date.now() + 25_000;
+      let rRendered60 = false;
+      while (Date.now() < rDeadline && !rExited) {
+        const txt = fs.readFileSync(walRecLog, 'utf8');
+        if (txt.includes('Queue::Submit frame #60')) {
+          rRendered60 = true;
+          break;
+        }
+        await sleep(250);
+      }
+      if (!rExited && rRendered60) {
+        await sleep(1000);
+      }
+      if (!rExited) {
+        rChild.kill('SIGTERM');
+        await Promise.race([rExitP, sleep(10_000)]);
+        if (!rExited) {
+          rChild.kill('SIGKILL');
+          await Promise.race([rExitP, sleep(2000)]);
+        }
+      }
+      fs.closeSync(rFd);
+      const rTxt = fs.readFileSync(walRecLog, 'utf8');
+      if (!rRendered60 || rTxt.includes('[CLIP-TRAP]') || !(rExitInfo?.code === 0 || rExitInfo?.signal === 'SIGTERM')) {
+        plainStandaloneOk = false;
+        console.error(`[coverage-suite] Session 6 SIGKILL WAL recovery FAILED: rendered60=${rRendered60} exit=${JSON.stringify(rExitInfo)}`);
+      }
+    }
   }
 
   // =========================================================================

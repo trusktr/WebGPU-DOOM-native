@@ -562,10 +562,42 @@ def main():
     # 6. Verify ZERO symlinks anywhere in out_app
     total_bytes, file_count = dir_stats(out_app)
 
-    # 7. Ad-hoc codesign + LaunchServices registration
+    # 7. Inside-out ad-hoc codesign (nested helper apps, frameworks, Mach-Os, then outer .app) + LaunchServices registration
     if not args.no_codesign:
-        subprocess.check_call(["codesign", "--force", "--deep", "--sign", "-", str(out_app)],
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        def adhoc_sign(target: Path):
+            subprocess.check_call(
+                ["codesign", "--force", "--sign", "-", str(target)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+
+        # Sign nested helper .app bundles inside-out
+        for helper_name in ("gpu-helper.app", "plugin-container.app"):
+            helper_app = out_macos / helper_name
+            if helper_app.exists():
+                for dp, _, fns in os.walk(helper_app):
+                    for fn in sorted(fns):
+                        p = Path(dp) / fn
+                        if is_macho_file(p):
+                            adhoc_sign(p)
+                adhoc_sign(helper_app)
+        # Sign embedded frameworks
+        frameworks_dir = out_contents / "Frameworks"
+        if frameworks_dir.exists():
+            for fw in sorted(frameworks_dir.iterdir()):
+                if fw.suffix == ".framework":
+                    adhoc_sign(fw)
+        # Sign top-level Contents/MacOS Mach-O dylibs & executables
+        for entry in sorted(out_macos.iterdir()):
+            if entry.is_file() and is_macho_file(entry):
+                adhoc_sign(entry)
+        # Finally sign the outer .app bundle
+        adhoc_sign(out_app)
+        subprocess.check_call(
+            ["codesign", "--verify", "--deep", "--strict", str(out_app)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         # Re-measure after ad-hoc codesign signature tables are added
         total_bytes, file_count = dir_stats(out_app)
 

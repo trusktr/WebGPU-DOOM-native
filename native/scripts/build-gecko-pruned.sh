@@ -62,8 +62,8 @@ if [[ -z "$OUT_APP" ]]; then
   esac
 fi
 
-# 1. Ensure LLVM 23 clip pass plugin is built
-if [[ ! -f "$CLIP_PLUGIN" ]]; then
+# 1. Ensure LLVM 23 clip pass plugin is built and up to date
+if [[ ! -f "$CLIP_PLUGIN" || "$REPO_ROOT/native/llvm-clip-pass/ClipUnusedFunctions.cpp" -nt "$CLIP_PLUGIN" ]]; then
   echo "[build-pruned] Building LLVM 23 clipping pass plugin -> $CLIP_PLUGIN ..."
   BUILD_ONLY=1 "$REPO_ROOT/native/llvm-clip-pass/build-and-test.sh" "$(dirname "$CLIP_PLUGIN")"
 fi
@@ -160,8 +160,11 @@ fi
 # 5. Always remove ThinLTO-linked target Mach-O dylibs before ./mach build so
 # switching between audit / diag / trap / layer1 NEVER mixes stale dylibs from
 # a prior clip mode (~60-90s incremental ThinLTO relink!).
-echo "[build-pruned] Removing staged & built XUL + secondary ThinLTO dylibs so all dylibs match --mode $MODE..."
+echo "[build-pruned] Removing staged & built XUL, firefox, & secondary ThinLTO dylibs so all binaries match --mode $MODE..."
 rm -f \
+  "$OBJDIR/browser/app/firefox" \
+  "$OBJDIR/dist/bin/firefox" \
+  "$OBJDIR/dist/Nightly.app/Contents/MacOS/firefox" \
   "$OBJDIR/toolkit/library/build/XUL" \
   "$OBJDIR/dist/bin/XUL" \
   "$OBJDIR/dist/Nightly.app/Contents/MacOS/XUL" \

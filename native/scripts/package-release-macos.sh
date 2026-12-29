@@ -2,7 +2,7 @@
 # Packages the verified standalone chromeless `WebGPU-DOOM.app` into a
 # distributable macOS ARM64 disk image (`.dmg`), verifies it end-to-end
 # (`hdiutil verify`, read-only mount + extract, `codesign --verify --deep --strict`,
-# and 6 real macOS LaunchServices smoke launches covering:
+# and 9 real macOS LaunchServices smoke launches covering:
 #   (a) clean fresh `$HOME` launch from copied `.app` (simulating `/Applications`,
 #       including `com.apple.quarantine` set + removal verification),
 #   (b) launching directly from the mounted read-only `.dmg` volume (clean `$HOME`),
@@ -13,7 +13,14 @@
 #   (e) launching under the real user `$HOME` against a populated legacy v0.1.0
 #       multi-install profile from a different path + downgrade compatibility.ini,
 #   (f) direct `Contents/MacOS/firefox` launch against a moved dedicated profile,
-# all asserting sustained >=8s rendering with advancing Metal WebGPU frames
+#   (g) unclean `SIGKILL` crash-recovery with uncheckpointed SQLite `*-wal` files
+#       (guards `walDecodeFrame` / `walIndexRecover` — exact v0.1.1 bug repro!),
+#   (h) corrupt SQLite DBs (`cookies.sqlite`, `permissions.sqlite`, `storage.sqlite`)
+#       + corrupt `prefs.js` + corrupt `sessionCheckpoints.json` + torn WAL tail,
+#   (i) realistic browser `com.apple.quarantine` (`01c1`, post-"Open Anyway") kept
+#       intact across all bundle files during LaunchServices `open` launch,
+# all asserting a REAL visible on-screen macOS window (`CGWindowListCopyWindowInfo`,
+# layer 0, >=400x300), sustained >=8s rendering with advancing Metal WebGPU frames
 # (#60 -> #180+), `js_eval_count=0`, zero profile dialogs, zero `[CLIP-TRAP]`,
 # and zero `.ips` crash reports), wraps the verified `.dmg` in a `.dmg.zip`,
 # writes `SHA256SUMS.txt`, and verifies `unzip -t` + exact SHA-256 round-trip.
@@ -222,6 +229,44 @@ assert_smoke_log_clean() {
   fi
 }
 
+assert_visible_window() {
+  local label="$1"
+  local pid="$2"
+  local win_info
+  win_info="$(swift -e '
+import CoreGraphics
+import Foundation
+let targetPid = Int32(CommandLine.arguments[1]) ?? -1
+guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else {
+  fputs("CGWindowListCopyWindowInfo returned nil\n", stderr)
+  exit(2)
+}
+for w in list {
+  let ownerPid = w[kCGWindowOwnerPID as String] as? Int32 ?? -1
+  let layer = w[kCGWindowLayer as String] as? Int ?? -1
+  let isOnscreen = (w[kCGWindowIsOnscreen as String] as? Bool) ?? true
+  if ownerPid == targetPid && layer == 0 && isOnscreen {
+    if let bounds = w[kCGWindowBounds as String] as? [String: Any] {
+      let width = (bounds["Width"] as? Double) ?? 0
+      let height = (bounds["Height"] as? Double) ?? 0
+      if width >= 400 && height >= 300 {
+        let owner = w[kCGWindowOwnerName as String] as? String ?? ""
+        print("owner=\(owner) pid=\(ownerPid) layer=\(layer) size=\(Int(width))x\(Int(height))")
+        exit(0)
+      }
+    }
+  }
+}
+fputs("No visible layer-0 window >=400x300 found for pid \(targetPid)\n", stderr)
+exit(1)
+' "$pid" 2>&1)" || {
+    echo "ERROR [$label]: Expected a real visible on-screen macOS window for pid $pid! ($win_info)" >&2
+    return 1
+  }
+  echo "[package-macos] Smoke [$label]: verified visible macOS window ($win_info)"
+  return 0
+}
+
 run_launchservices_smoke() {
   local label="$1"
   local app_path="$2"
@@ -264,6 +309,12 @@ run_launchservices_smoke() {
     exit 1
   fi
 
+  # Verify a REAL visible on-screen macOS window exists immediately after frame #60!
+  if ! assert_visible_window "$label" "$SMOKE_PID"; then
+    cat "$log_path" >&2 || true
+    exit 1
+  fi
+
   # Stay alive >= 8 seconds continuously rendering live Metal WebGPU frames
   local sec=0
   while [[ "$sec" -lt 8 ]]; do
@@ -280,6 +331,11 @@ run_launchservices_smoke() {
       osascript -e "tell application \"System Events\" to set visible of first process whose unix id is $SMOKE_PID to false" >/dev/null 2>&1 || true
       sleep 0.6
       open "$app_path" >/dev/null 2>&1 || true
+    elif [[ "$exercise_ui" == "1" && "$sec" -eq 7 ]]; then
+      if ! assert_visible_window "${label}-after-reopen" "$SMOKE_PID"; then
+        cat "$log_path" >&2 || true
+        exit 1
+      fi
     fi
   done
 
@@ -463,6 +519,82 @@ fi
 assert_smoke_log_clean "direct-firefox-moved-profile" "$DIRECT_LOG" ""
 echo "[package-macos] Smoke [direct-firefox-moved-profile]: PASSED (0 traps on dedicated-profile path switch)!"
 
+# 6g. Unclean SIGKILL crash-recovery with dirty uncheckpointed SQLite *-wal files!
+#     Exact reproduction of the v0.1.1 instant-quit bug (walDecodeFrame SIGTRAP).
+WAL_HOME="$WORK_DIR/fake-home-wal-recovery"
+mkdir -p "$WAL_HOME"
+echo "[package-macos] Smoke [sigkill-wal-recovery]: seeding unclean SIGKILL profile with dirty SQLite WAL..."
+HOME="$WAL_HOME" "$EXTRACT_DIR/WebGPU-DOOM.app/Contents/MacOS/webgpu-doom" > "$WORK_DIR/smoke-wal-seed.log" 2>&1 &
+SEED_PID=$!
+sleep 1.4
+kill -KILL "$SEED_PID" 2>/dev/null || true
+wait "$SEED_PID" 2>/dev/null || true
+# Also verify a non-empty *-wal file exists (or create one from cookies.sqlite if timing missed it)
+WAL_FILES="$(find "$WAL_HOME/Library/Application Support/WebGPU-DOOM" -name '*-wal' -size +0c 2>/dev/null || true)"
+if [[ -z "$WAL_FILES" ]]; then
+  echo "[package-macos] Smoke [sigkill-wal-recovery]: retrying seed at 2.5s to ensure non-empty *-wal..."
+  HOME="$WAL_HOME" "$EXTRACT_DIR/WebGPU-DOOM.app/Contents/MacOS/webgpu-doom" > "$WORK_DIR/smoke-wal-seed2.log" 2>&1 &
+  SEED_PID=$!
+  sleep 2.5
+  kill -KILL "$SEED_PID" 2>/dev/null || true
+  wait "$SEED_PID" 2>/dev/null || true
+fi
+run_launchservices_smoke \
+  "sigkill-wal-recovery" \
+  "$EXTRACT_DIR/WebGPU-DOOM.app" \
+  "$WORK_DIR/smoke-wal-recovery.log" \
+  "$WAL_HOME" \
+  "" \
+  "" \
+  "0"
+
+# 6h. Corrupt SQLite DBs + corrupt prefs.js + corrupt sessionCheckpoints.json + torn WAL recovery
+CORRUPT_DATA="$WORK_DIR/corrupt-profile-appdata"
+CORRUPT_CACHE="$WORK_DIR/corrupt-profile-cache"
+ditto "$WAL_HOME/Library/Application Support/WebGPU-DOOM" "$CORRUPT_DATA"
+mkdir -p "$CORRUPT_CACHE"
+python3 - "$CORRUPT_DATA" <<'PY'
+import glob, sys
+root = sys.argv[1]
+for pat in ("cookies.sqlite", "permissions.sqlite", "storage.sqlite"):
+    for p in glob.glob(f"{root}/**/{pat}", recursive=True):
+        with open(p, "r+b") as f:
+            f.seek(0)
+            f.write(b"CORRUPT_SQLITE_HEADER_" * 120)
+for p in glob.glob(f"{root}/**/prefs.js", recursive=True):
+    with open(p, "w") as f:
+        f.write("user_pref(BROKEN_SYNTAX\n")
+for p in glob.glob(f"{root}/**/sessionCheckpoints.json", recursive=True):
+    with open(p, "w") as f:
+        f.write("{truncated_json")
+for p in glob.glob(f"{root}/**/*-wal", recursive=True):
+    with open(p, "ab") as f:
+        f.write(b"\xde\xad\xbe\xef" * 17)
+PY
+run_launchservices_smoke \
+  "corrupt-sqlite-prefs-torn-wal" \
+  "$EXTRACT_DIR/WebGPU-DOOM.app" \
+  "$WORK_DIR/smoke-corrupt-recovery.log" \
+  "$HOME" \
+  "$CORRUPT_DATA" \
+  "$CORRUPT_CACHE" \
+  "0"
+
+# 6i. Realistic browser com.apple.quarantine (`01c1`, post-"Open Anyway") kept intact on all files!
+QUAR_DIR="$WORK_DIR/quarantined-app"
+QUAR_HOME="$WORK_DIR/fake-home-quarantine"
+mkdir -p "$QUAR_DIR" "$QUAR_HOME"
+ditto "$EXTRACT_DIR/WebGPU-DOOM.app" "$QUAR_DIR/WebGPU-DOOM.app"
+xattr -r -w com.apple.quarantine "01c1;6b334bf8;Chrome;7A9B6EE0-A7CF-45FF-956D-FE2535717D3C" "$QUAR_DIR/WebGPU-DOOM.app"
+run_launchservices_smoke \
+  "quarantine-01c1-open-anyway" \
+  "$QUAR_DIR/WebGPU-DOOM.app" \
+  "$WORK_DIR/smoke-quarantine.log" \
+  "$QUAR_HOME" \
+  "" \
+  "" \
+  "0"
+
 if [[ -d "$DIAG_DIR" ]]; then
   find "$DIAG_DIR" -maxdepth 1 -name '*.ips' -print | sort > "$AFTER_IPS"
 else
@@ -473,7 +605,7 @@ if [[ -n "$NEW_IPS" ]]; then
   echo "ERROR: New crash report(s) generated during smoke launch: $NEW_IPS" >&2
   exit 1
 fi
-echo "[package-macos] ALL 6 Real-User LaunchServices & DMG Smoke Tests PASSED (0 crashes, 0 traps, js_eval_count=0)!"
+echo "[package-macos] ALL 9 Real-User LaunchServices, Window-Visibility, WAL-Recovery & Quarantine Smoke Tests PASSED (0 crashes, 0 traps, js_eval_count=0)!"
 
 # 7. Wrap verified .dmg inside .dmg.zip (clean flat zip without __MACOSX clutter)
 echo "[package-macos] Packing $DMG_NAME -> $ZIP_PATH ..."

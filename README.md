@@ -6,7 +6,7 @@ Standalone native macOS ARM64 application build for [`greggman/WebGPU-DOOM`](htt
 - **Zero JS execution on `about:webgpu-doom`**: SpiderMonkey JIT backends are compiled out (`--disable-jit` / `JS_CODEGEN_NONE=1`), `Document::IsScriptEnabled()` returns `false`, CSP sets `script-src 'none'`, two canary `<script>` traps stay untouched (`JS_CANARY_UNTOUCHED`), and `ScriptLoader::EvaluateScriptElement()` enforces `js_eval_count = 0` via `MOZ_RELEASE_ASSERT`.
 - **WebGPU-only native archive**: `native/doom/entry.ts` targets `WebGPU-DOOM/src/main-postprocess.ts` with `import.meta.LITE = false` and an esbuild metafile assertion guaranteeing **0 WebGL2 files** enter `libwebgpu_doom_porf.a`.
 - **Chromeless standalone desktop window**: Firefox's browser chrome (`browser.xhtml`, tab strip, URL bar, `BrowserGlue`, `SessionStore`, `Places`, `AddonManager`, `DevToolsStartup`) is replaced with a locked-down full-bleed `chrome://webgpu-doom/content/shell.xhtml` game window.
-- **8.0× smaller via 3-layer coverage-guided pruning**: Shrinks from a **425 MiB** baseline Gecko bundle down to a **53 MiB (`53.02 MiB` real bytes, 66 files, 0 symlinks; `25.02 MiB` `.dmg.zip` download)** self-contained, portable, ad-hoc codesigned `WebGPU-DOOM.app` — including the embedded **4.00 MiB `doom1.wad`**, native Porffor AOT DOOM, all 32 live Metal WGSL post-process shaders, Per-Object Filters, Water PBR, BYO-WAD loader, Controls popover, Touch/Mobile config sheet, Automap, and native Web Audio (SFX + OPL2 music).
+- **7.8× smaller via 3-layer coverage-guided pruning**: Shrinks from a **425 MiB** baseline Gecko bundle down to a **54 MiB (`54.30 MiB` real bytes, 66 files, 0 symlinks; `26.16 MiB` `.dmg.zip` download)** self-contained, portable, ad-hoc codesigned `WebGPU-DOOM.app` — including the embedded **4.00 MiB `doom1.wad`**, native Porffor AOT DOOM, all 32 live Metal WGSL post-process shaders, Per-Object Filters, Water PBR, BYO-WAD loader, Controls popover, Touch/Mobile config sheet, Automap, and native Web Audio (SFX + OPL2 music).
 
 ---
 
@@ -14,8 +14,8 @@ Standalone native macOS ARM64 application build for [`greggman/WebGPU-DOOM`](htt
 
 Pre-built standalone binaries are published on the [**Releases**](https://github.com/trusktr/WebGPU-DOOM-native/releases) page:
 
-1. Download **`WebGPU-DOOM-v0.1.1-macos-arm64.dmg.zip`** (`~25.0 MiB`, macOS 11+ on Apple Silicon M1/M2/M3/M4) from the [latest release](https://github.com/trusktr/WebGPU-DOOM-native/releases/latest) (optional: verify against `SHA256SUMS.txt` with `shasum -a 256 -c SHA256SUMS.txt`).
-2. Unzip the archive and open **`WebGPU-DOOM-v0.1.1-macos-arm64.dmg`**, then drag **`WebGPU-DOOM.app`** into **`Applications`**.
+1. Download **`WebGPU-DOOM-v0.1.2-macos-arm64.dmg.zip`** (`~26.2 MiB`, macOS 11+ on Apple Silicon M1/M2/M3/M4) from the [latest release](https://github.com/trusktr/WebGPU-DOOM-native/releases/latest) (optional: verify against `SHA256SUMS.txt` with `shasum -a 256 -c SHA256SUMS.txt`).
+2. Unzip the archive and open **`WebGPU-DOOM-v0.1.2-macos-arm64.dmg`**, then drag **`WebGPU-DOOM.app`** into **`Applications`**.
 3. **First-launch Gatekeeper note (ad-hoc signed build)**: Because this release is ad-hoc signed rather than Apple Developer notarized, macOS Gatekeeper may block the first launch from Finder. Clear the download quarantine attribute after copying to `/Applications`:
    ```sh
    xattr -dr com.apple.quarantine /Applications/WebGPU-DOOM.app
@@ -47,7 +47,7 @@ Pre-built standalone binaries are published on the [**Releases**](https://github
         │  + 3-Layer Coverage-Guided Pruning (mozconfig -Oz + Cross-ThinLTO
         │    + LLVM 23 ClipUnusedFunctionsPass + minimal DEFLATE-9 omni.ja)
         ▼
-  WebGPU-DOOM.app (53 MiB / 53.02 MiB real bytes, 66 files, 0 symlinks)
+  WebGPU-DOOM.app (54 MiB / 54.30 MiB real bytes, 66 files, 0 symlinks)
     ├── Chromeless shell.xhtml (locked to about:webgpu-doom, 0 browser chrome)
     ├── HTML5 parser + Stylo CSS on staged WebGPU-DOOM/index.html + style.css
     ├── Entry invoked at ScriptLoader::DeferCheckpointReached() (js_eval_count = 0)
@@ -67,8 +67,8 @@ Pre-built standalone binaries are published on the [**Releases**](https://github
 | **Baseline** (`obj-webgpu-doom/dist/Nightly.app`) | **425 MiB** | `404.22 MiB` | 8,479 (8,125) | `215.62 MiB` | `149.60 MiB` (`169M` disk) | — |
 | **Layer 1 + 3** (`-Oz` + cross-ThinLTO, unclipped) | `117 MiB` | `116.61 MiB` | 65 (0) | `98.95 MiB` | `10.02 MiB` | `-72.5%` |
 | **Stage 2** (Browser chrome + LLVM clipping) | `62 MiB` | `61.61 MiB` | 65 (0) | `48.84 MiB` | `10.02 MiB` | `-85.4%` |
-| **Final Chromeless `WebGPU-DOOM.app`** (L1 + L2 + L3) | **52 MiB** | **`51.39 MiB`** (`53,887,790 B`) | **66 (0)** | **`44.25 MiB`** (`__text` `19.08 MiB`) | **`4.46 MiB`** (`omni.ja` `2.97 MiB` incl. 4 MiB `doom1.wad`) | **`-87.8%` (8.2×)** |
-| **Distributable `.dmg` / `.dmg.zip`** | **25.15 MiB** `.dmg` | **`24.21 MiB`** `.dmg.zip` (`25,387,443 B`) | UDZO zlib-9 | — | Drag-to-Applications `.dmg` | **`-94.3%`** vs baseline |
+| **Final Chromeless `WebGPU-DOOM.app`** (L1 + L2 + L3) | **54 MiB** | **`54.30 MiB`** (`56,937,806 B`) | **66 (0)** | **`46.66 MiB`** | **`4.46 MiB`** (`omni.ja` `2.97 MiB` incl. 4 MiB `doom1.wad`) | **`-87.3%` (7.8×)** |
+| **Distributable `.dmg` / `.dmg.zip`** | **26.66 MiB** `.dmg` | **`26.16 MiB`** `.dmg.zip` (`27,425,731 B`) | UDZO zlib-9 | — | Drag-to-Applications `.dmg` | **`-93.8%`** vs baseline |
 
 ---
 
