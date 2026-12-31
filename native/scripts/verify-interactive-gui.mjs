@@ -224,6 +224,8 @@ async function main() {
       .map((l) => l.slice('[CLIP-AUDIT] '.length).trim())
   )].sort();
   const trapLines = logText.split('\n').filter((l) => l.includes('[CLIP-TRAP]'));
+  const signalLines = logText.split('\n').filter((l) => /exited on signal/i.test(l));
+  const crashShellLines = logText.split('\n').filter((l) => l.includes('[webgpu-doom-shell] ERROR:'));
   const nonZeroEval = [...logText.matchAll(/js_eval_count=(\d+)/g)].filter((m) => m[1] !== '0');
   const finalLine = logText.split('\n').find((l) => l.includes('[interactive-gui] FINAL frame=')) ?? '';
   const windowMovedVerified =
@@ -238,10 +240,10 @@ async function main() {
     ['Visible window stayed on-screen at new moved position', windowMovedVerified],
     ['Real Cocoa DOM input events reached NativeEventListener', logText.includes('NativeEventListener first DOM event')],
     ['CoreAudio AudioContext resumed & played live SFX/OPL2 music', logText.includes('AudioContext::ResumeNative called') && logText.includes('AudioBufferSourceNode::Start #1') && logText.includes('AudioBufferSourceNode::Start #5')],
-    ['Survived ALL interactive phases alive (move, resize, keys, mouse, pointer-lock, E1M1 >=10s, HUD, Cmd+M/H/T)', sawCompletedLog],
+    ['Survived ALL interactive phases alive (move, resize, keys, mouse, pointer-lock, E1M1 >=10s, HUD, Cmd+M/H/T, occlusion/sleep-wake)', sawCompletedLog],
     ['Clean exit after interactive torture (zero crash signal)', exitInfo?.code === 0 || (sawCompletedLog && exitInfo?.signal === 'SIGTERM')],
     ['Zero JavaScript evaluations (js_eval_count=0 everywhere)', nonZeroEval.length === 0],
-    ['Zero [CLIP-TRAP] firings', trapLines.length === 0],
+    ['Zero [CLIP-TRAP] firings & zero child crashes', trapLines.length === 0 && signalLines.length === 0 && crashShellLines.length === 0],
     ['Zero new .ips crash reports in ~/Library/Logs/DiagnosticReports/', newIps.length === 0],
   ];
 

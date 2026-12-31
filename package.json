@@ -1,6 +1,6 @@
 {
   "name": "webgpu-doom-native",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "license": "GPL-2.0-only",
@@ -19,6 +19,7 @@
     "verify:native": "node native/scripts/verify-gecko-doom.mjs",
     "verify:native:pruned": "node native/scripts/verify-gecko-doom.mjs --app \"$HOME/src/mozilla-firefox+firefox/obj-webgpu-doom-pruned/dist/WebGPU-DOOM.app/Contents/MacOS/firefox\"",
     "verify:native:interactive": "node native/scripts/verify-interactive-gui.mjs",
+    "verify:native:background": "node native/scripts/verify-background-switch.mjs",
     "verify:native:triangle": "node native/scripts/verify-gecko-triangle.mjs",
     "test:native:coverage": "node native/scripts/run-coverage-suite.mjs",
     "test:native:coverage:pruned": "node native/scripts/run-coverage-suite.mjs --app \"$HOME/src/mozilla-firefox+firefox/obj-webgpu-doom-pruned/dist/WebGPU-DOOM.app/Contents/MacOS/firefox\" --include-standalone"

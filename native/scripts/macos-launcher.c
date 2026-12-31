@@ -316,6 +316,7 @@ int main(int argc, char **argv) {
   ensure_env_default("MOZ_LEGACY_PROFILES", "1");
   ensure_env_default("MOZ_ALLOW_DOWNGRADE", "1");
   ensure_env_default("MOZ_APP_REMOTINGNAME", "webgpu-doom");
+  ensure_env_default("MOZ_REMOTE_SETTINGS_DISABLED", "1");
 
   char raw_exe[PATH_MAX];
   uint32_t raw_size = sizeof(raw_exe);

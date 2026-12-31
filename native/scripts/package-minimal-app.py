@@ -136,7 +136,7 @@ pref("app.normandy.enabled", false);
 pref("app.shield.optoutstudies.enabled", false);
 pref("nimbus.telemetry.targetingContextEnabled", false);
 pref("messaging-system.rsexperimentloader.enabled", false);
-pref("services.settings.poll_interval", 0);
+pref("services.settings.poll_interval", 31536000);
 pref("services.settings.server", "data:,#remote-settings-dummy/v1");
 pref("security.remote_settings.intermediates.enabled", false);
 pref("security.OCSP.enabled", 0);
@@ -270,6 +270,7 @@ def collect_mandatory_resources(src_res: Path, keep: set[str]) -> set[str]:
         "firefox.icns",
         "Assets.car",
         "defaults/pref/channel-prefs.js",
+        "moz-src/toolkit/components/tooltiptext/TooltipTextProvider.sys.mjs",
     ]
     for rel in mandatory_exact:
         if (src_res / rel).exists():
@@ -448,7 +449,9 @@ def main():
     plist["LSMinimumSystemVersion"] = "11.0"
     plist["NSQuitAlwaysKeepsWindows"] = False
     plist["ApplePersistenceIgnoreState"] = True
+    plist["NSAppSleepDisabled"] = True
     ls_env = plist.setdefault("LSEnvironment", {})
+    ls_env["MOZ_REMOTE_SETTINGS_DISABLED"] = "1"
     if args.app_data_dir:
         ls_env["MOZ_APP_DATA"] = args.app_data_dir
     else:

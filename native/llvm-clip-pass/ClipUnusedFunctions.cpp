@@ -620,7 +620,7 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
              S.contains("xpcom/threads/") || S.contains("xpcom/base/") ||
              S.contains("xpcom/ds/") || S.contains("xpcom/components/") ||
              S.contains("xpcom/build/") || S.contains("xpcom/glue/") ||
-             S.contains("xpcom/string/") ||
+             S.contains("xpcom/string/") || S.contains("xpcom/reflect/") ||
              S.contains("toolkit/xre/") || S.contains("/xre/") ||
              S.contains("toolkit/profile/") || S.contains("/profile/") ||
              S.contains("components/startup/") ||
@@ -642,8 +642,33 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
              S.contains("caps/") ||
              S.contains("js/src/gc/") ||
              S.contains("Unified_cpp_js_src_gc") ||
+             S.contains("js/src/vm/") ||
+             S.contains("Unified_cpp_js_src_vm") ||
+             S.contains("js/src/ds/") ||
+             S.contains("Unified_cpp_js_src_ds") ||
+             S.contains("js/src/util/") ||
+             S.contains("Unified_cpp_js_src_util") ||
+             S.contains("js/src/threading/") ||
+             S.contains("Unified_cpp_js_src_threading") ||
+             S.contains("js/src/proxy/") ||
+             S.contains("Unified_cpp_js_src_proxy") ||
+             S.contains("js/src/frontend/") ||
+             S.contains("Unified_cpp_js_src_frontend") ||
+             S.contains("js/src/irregexp/") ||
+             S.contains("Unified_cpp_js_src_irregexp") ||
+             S.contains("Interpreter.o") ||
+             S.contains("ProfilingStack.o") ||
+             ((S.contains("js/src/builtin/") ||
+               S.contains("Unified_cpp_js_src_builtin")) &&
+              !S.contains("builtin/intl") && !S.contains("builtin_intl")) ||
              S.contains("js/xpconnect/") ||
              S.contains("dom/bindings/Unified_cpp_dom_bindings") ||
+             S.contains("dom/bindings/UnionTypes") ||
+             S.contains("netwerk/ipc/") ||
+             S.contains("dom/script/") ||
+             S.contains("dom/console/") ||
+             S.contains("toolkit/components/timermanager/") ||
+             S.contains("toolkit/components/tooltiptext/") ||
              S.contains("editor/libeditor/") ||
              S.contains("editor/txmgr/") ||
              S.contains("dom/webgpu_doom/") ||
@@ -658,6 +683,7 @@ struct ClipUnusedFunctionsPass : public PassInfoMixin<ClipUnusedFunctionsPass> {
              S.contains("dom/html/") ||
              S.contains("dom/xul/") ||
              S.contains("dom/localstorage/") ||
+             S.contains("dom/indexedDB/") ||
              S.contains("dom/quota/") ||
              S.contains("dom/webgpu/") ||
              S.contains("dom/audiochannel/") ||

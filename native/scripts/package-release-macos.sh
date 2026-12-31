@@ -29,6 +29,13 @@
 #       confirms `~/Library/Logs/WebGPU-DOOM/webgpu-doom.log` is created with the
 #       timestamped session header + live Metal WebGPU frames, and a second launch
 #       rotates the prior session cleanly to `webgpu-doom.prev.log`,
+#   (l) background / app-switch / hide / minimize / ShrinkingGC / memory-pressure /
+#       return regression test (`verify-background-switch.mjs`): switches focus away
+#       to Finder, minimizes & hides WebGPU-DOOM across real `USER_INACTIVE`
+#       ShrinkingGC + CompactingGC + SourceCompressionTask + `memory-pressure`,
+#       switches back, verifies same `plugin-container` + GPU child PIDs, non-black
+#       and updating WebRender frame pixels, advancing Metal WebGPU frames & input,
+#       0 `[CLIP-TRAP]`, 0 non-fatal console errors, and 0 `.ips` crash reports,
 # all asserting a REAL visible on-screen macOS window (`CGWindowListCopyWindowInfo`,
 # layer 0, >=400x300), sustained >=8s rendering with advancing Metal WebGPU frames
 # (#60 -> #180+), `js_eval_count=0`, zero profile dialogs, zero `[CLIP-TRAP]`,
@@ -675,6 +682,14 @@ if [[ -z "$PID1" || "$PREV_PID" != "$PID1" || "$PID2" == "$PID1" ]]; then
 fi
 echo "[package-macos] Smoke [persistent-log-rotation]: PASSED (webgpu-doom.log pid=$PID2, webgpu-doom.prev.log pid=$PREV_PID)!"
 
+# 6l. Background / app-switch / occlude / ShrinkingGC / memory-pressure / return
+#     regression gate (exact v0.1.3 blank-black window guard)!
+echo "[package-macos] Smoke [background-switch-gc-return]: testing app-switch + hide/minimize + 22s ShrinkingGC/memory-pressure + return non-black rendering..."
+node "$SCRIPT_DIR/verify-background-switch.mjs" \
+  --app "$EXTRACT_DIR/WebGPU-DOOM.app" \
+  --wait-sec 22 \
+  --log "$WORK_DIR/smoke-background-switch.log"
+
 if [[ -d "$DIAG_DIR" ]]; then
   find "$DIAG_DIR" -maxdepth 1 -name '*.ips' -print | sort > "$AFTER_IPS"
 else
@@ -685,7 +700,7 @@ if [[ -n "$NEW_IPS" ]]; then
   echo "ERROR: New crash report(s) generated during smoke launch: $NEW_IPS" >&2
   exit 1
 fi
-echo "[package-macos] ALL 11 Real-User LaunchServices, Persistent Logging, Interactive GUI Torture, WAL-Recovery & Quarantine Smoke Tests PASSED (0 crashes, 0 traps, js_eval_count=0)!"
+echo "[package-macos] ALL 12 Real-User LaunchServices, Background-Switch/GC/Return, Persistent Logging, Interactive GUI Torture, WAL-Recovery & Quarantine Smoke Tests PASSED (0 crashes, 0 traps, js_eval_count=0)!"
 
 # 7. Wrap verified .dmg inside .dmg.zip (clean flat zip without __MACOSX clutter)
 echo "[package-macos] Packing $DMG_NAME -> $ZIP_PATH ..."

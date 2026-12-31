@@ -12,10 +12,10 @@ index c0fac5b6ee..55fd95ac74 100644
      "closewatcher",
 diff --git a/dom/webgpu_doom/GeckoBridge.cpp b/dom/webgpu_doom/GeckoBridge.cpp
 new file mode 100644
-index 0000000000..18adacd74b
+index 0000000000..060db484a0
 --- /dev/null
 +++ b/dom/webgpu_doom/GeckoBridge.cpp
-@@ -0,0 +1,2882 @@
+@@ -0,0 +1,2891 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -2279,6 +2279,15 @@ index 0000000000..18adacd74b
 +        static_cast<unsigned long long>(
 +            mozilla::webgpu_doom::GetBlockedScriptTagCount()),
 +        static_cast<unsigned long long>(GetJSEvalCount()));
++  } else if (gState->submittedFrames % 120 == 0) {
++    printf_stderr(
++        "[webgpu-doom-native] Queue::Submit frame #%llu "
++        "(blocked_scripts=%llu, js_eval_count=%llu, events=%llu)\n",
++        static_cast<unsigned long long>(gState->submittedFrames),
++        static_cast<unsigned long long>(
++            mozilla::webgpu_doom::GetBlockedScriptTagCount()),
++        static_cast<unsigned long long>(GetJSEvalCount()),
++        static_cast<unsigned long long>(gState->dispatchedEvents));
 +  }
 +}
 +

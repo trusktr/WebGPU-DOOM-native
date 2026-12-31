@@ -367,9 +367,16 @@ static void run_interactive_torture(void) {
   });
   schedule_after(0.35, ^{ [NSApp hide:nil]; });
   schedule_after(0.6, ^{
+    // Exercise occlusion & sleep/wake notification observers while hidden
+    [[NSNotificationCenter defaultCenter] postNotificationName:NSWindowDidChangeOcclusionStateNotification object:win];
+    [[[NSWorkspace sharedWorkspace] notificationCenter] postNotificationName:NSWorkspaceWillSleepNotification object:nil];
+    [[[NSWorkspace sharedWorkspace] notificationCenter] postNotificationName:NSWorkspaceDidWakeNotification object:nil];
+  });
+  schedule_after(0.6, ^{
     [NSApp unhide:nil];
     [NSApp activateIgnoringOtherApps:YES];
     [win makeKeyAndOrderFront:nil];
+    [[NSNotificationCenter defaultCenter] postNotificationName:NSWindowDidChangeOcclusionStateNotification object:win];
   });
   schedule_after(0.8, ^{
     // Final sustained gameplay burst so total gameplay >= 10s

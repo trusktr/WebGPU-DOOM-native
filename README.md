@@ -14,8 +14,8 @@ Standalone native macOS ARM64 application build for [`greggman/WebGPU-DOOM`](htt
 
 Pre-built standalone binaries are published on the [**Releases**](https://github.com/trusktr/WebGPU-DOOM-native/releases) page:
 
-1. Download **`WebGPU-DOOM-v0.1.3-macos-arm64.dmg.zip`** (`~31.6 MiB`, macOS 11+ on Apple Silicon M1/M2/M3/M4) from the [latest release](https://github.com/trusktr/WebGPU-DOOM-native/releases/latest) (optional: verify against `SHA256SUMS.txt` with `shasum -a 256 -c SHA256SUMS.txt`).
-2. Unzip the archive and open **`WebGPU-DOOM-v0.1.3-macos-arm64.dmg`**, then drag **`WebGPU-DOOM.app`** into **`Applications`**.
+1. Download **`WebGPU-DOOM-v0.1.4-macos-arm64.dmg.zip`** (`~32.4 MiB`, macOS 11+ on Apple Silicon M1/M2/M3/M4) from the [latest release](https://github.com/trusktr/WebGPU-DOOM-native/releases/latest) (optional: verify against `SHA256SUMS.txt` with `shasum -a 256 -c SHA256SUMS.txt`).
+2. Unzip the archive and open **`WebGPU-DOOM-v0.1.4-macos-arm64.dmg`**, then drag **`WebGPU-DOOM.app`** into **`Applications`**.
 3. **First-launch Gatekeeper note (ad-hoc signed build)**: Because this release is ad-hoc signed rather than Apple Developer notarized, macOS Gatekeeper may block the first launch from Finder. Clear the download quarantine attribute after copying to `/Applications`:
    ```sh
    xattr -dr com.apple.quarantine /Applications/WebGPU-DOOM.app

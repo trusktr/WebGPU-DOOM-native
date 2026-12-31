@@ -419,6 +419,24 @@ index f78cb7d97d..3fcd1b91d0 100644
 \ No newline at end of file
 +# Disabled for standalone chromeless WebGPU-DOOM shell.
 +Classes = []
+diff --git a/browser/components/sessionstore/components.conf b/browser/components/sessionstore/components.conf
+index 5345b1143f..3fcd1b91d0 100644
+--- a/browser/components/sessionstore/components.conf
++++ b/browser/components/sessionstore/components.conf
+@@ -2,11 +2,5 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-Classes = [
+-    {
+-        'cid': '{45ce6b2d-ffc8-4051-bb41-37ceeeb19e94}',
+-        'contract_ids': ['@mozilla.org/toolkit/sessionstore-functions;1'],
+-        'esModule': 'moz-src:///browser/components/sessionstore/SessionStoreFunctions.sys.mjs',
+-        'constructor': 'SessionStoreFunctions',
+-    },
+-]
++# Disabled for standalone chromeless WebGPU-DOOM shell.
++Classes = []
 diff --git a/browser/components/taskbartabs/components.conf b/browser/components/taskbartabs/components.conf
 index e059993ba1..3fcd1b91d0 100644
 --- a/browser/components/taskbartabs/components.conf
@@ -440,8 +458,33 @@ index e059993ba1..3fcd1b91d0 100644
 -]
 +# Disabled for standalone chromeless WebGPU-DOOM shell.
 +Classes = []
+diff --git a/toolkit/content/jar.mn b/toolkit/content/jar.mn
+index fee8126bcf..41701e1af4 100644
+--- a/toolkit/content/jar.mn
++++ b/toolkit/content/jar.mn
+@@ -1,5 +1,6 @@
+ toolkit.jar:
+ %  content global %content/global/
++%  content webgpu-doom %content/global/webgpu-doom/
+    content/global/license.html
+    content/global/xul.css
+    content/global/autocomplete.css
+@@ -51,6 +52,13 @@ toolkit.jar:
+    content/global/aboutUrlClassifier.js
+    content/global/aboutUrlClassifier.xhtml
+    content/global/aboutUrlClassifier.css
++   content/global/webgpu-doom/index.html         (webgpu-doom/index.html)
++   content/global/webgpu-doom/style.css          (webgpu-doom/style.css)
++   content/global/webgpu-doom/doom1.wad          (webgpu-doom/doom1.wad)
++   content/global/webgpu-doom/shell.xhtml        (webgpu-doom/shell.xhtml)
++   content/global/webgpu-doom/shell.js           (webgpu-doom/shell.js)
++   content/global/webgpu-doom/hiddenWindow.xhtml (webgpu-doom/hiddenWindow.xhtml)
++   content/global/webgpu-doom/hiddenWindow.js    (webgpu-doom/hiddenWindow.js)
+ *   content/global/buildconfig.html
+    content/global/buildconfig.css
+    content/global/colorpicker.html
 diff --git a/toolkit/mozapps/extensions/amManager.sys.mjs b/toolkit/mozapps/extensions/amManager.sys.mjs
-index e3d94a1474..396ee2bb70 100644
+index e3d94a1474..fe7c2cbe3d 100644
 --- a/toolkit/mozapps/extensions/amManager.sys.mjs
 +++ b/toolkit/mozapps/extensions/amManager.sys.mjs
 @@ -34,6 +34,12 @@ const MSG_ADDON_EVENT = "WebAPIAddonEvent";
@@ -467,27 +510,26 @@ index e3d94a1474..396ee2bb70 100644
      switch (aTopic) {
        case "addons-startup":
          AddonManagerPrivate.startup();
-diff --git a/toolkit/content/jar.mn b/toolkit/content/jar.mn
---- a/toolkit/content/jar.mn
-+++ b/toolkit/content/jar.mn
-@@ -1,5 +1,6 @@
- toolkit.jar:
- %  content global %content/global/
-+%  content webgpu-doom %content/global/webgpu-doom/
-    content/global/license.html
-    content/global/xul.css
-    content/global/autocomplete.css
-@@ -54,6 +55,10 @@
-    content/global/webgpu-doom/index.html         (webgpu-doom/index.html)
-    content/global/webgpu-doom/style.css          (webgpu-doom/style.css)
-    content/global/webgpu-doom/doom1.wad          (webgpu-doom/doom1.wad)
-+   content/global/webgpu-doom/shell.xhtml        (webgpu-doom/shell.xhtml)
-+   content/global/webgpu-doom/shell.js           (webgpu-doom/shell.js)
-+   content/global/webgpu-doom/hiddenWindow.xhtml (webgpu-doom/hiddenWindow.xhtml)
-+   content/global/webgpu-doom/hiddenWindow.js    (webgpu-doom/hiddenWindow.js)
- *   content/global/buildconfig.html
-    content/global/buildconfig.css
-    content/global/colorpicker.html
+@@ -66,6 +75,9 @@ amManager.prototype = {
+   },
+ 
+   notify() {
++    if (this._disabled) {
++      return;
++    }
+     AddonManagerPrivate.backgroundUpdateTimerHandler();
+   },
+ 
+@@ -103,6 +115,9 @@ amManager.prototype = {
+   },
+ 
+   receiveMessage(aMessage) {
++    if (this._disabled) {
++      return undefined;
++    }
+     let payload = aMessage.data;
+ 
+     switch (aMessage.name) {
 diff --git a/toolkit/content/webgpu-doom/shell.xhtml b/toolkit/content/webgpu-doom/shell.xhtml
 new file mode 100644
 index 0000000000..3c615c8e29
@@ -588,10 +630,10 @@ index 0000000000..3c615c8e29
 +</window>
 diff --git a/toolkit/content/webgpu-doom/shell.js b/toolkit/content/webgpu-doom/shell.js
 new file mode 100644
-index 0000000000..7944eeb3fa
+index 0000000000..c39d0939c0
 --- /dev/null
 +++ b/toolkit/content/webgpu-doom/shell.js
-@@ -0,0 +1,323 @@
+@@ -0,0 +1,363 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -892,8 +934,48 @@ index 0000000000..7944eeb3fa
 +      console.warn("[webgpu-doom-shell] progressListener attach warn:", ex);
 +    }
 +
++    // Log unmistakably and recover cleanly if the remote content process ever dies
++    // instead of leaving an unresponsive black window.
++    let crashRecoveryCount = 0;
++    browser.addEventListener("oop-browser-crashed", event => {
++      crashRecoveryCount += 1;
++      const msg =
++        `[webgpu-doom-shell] ERROR: remote content process crashed ` +
++        `(isTopFrame=${Boolean(event?.isTopFrame)}, recoveryAttempt=${crashRecoveryCount})\n`;
++      dump(msg);
++      console.error(msg.trim());
++      if (!quitting && crashRecoveryCount <= 3) {
++        window.setTimeout(() => {
++          if (!quitting) {
++            loadDoom();
++            focusDoom();
++          }
++        }, 250);
++      }
++    });
++
 +    // Load about:webgpu-doom immediately.
 +    loadDoom();
++
++    // Optional automated regression-test hook (inactive unless env var is set):
++    // exercises real Gecko memory-pressure across parent, content & GPU processes
++    // while backgrounded, without evaluating any JS in about:webgpu-doom.
++    const memPressureMs = Number(
++      Services.env.get("WEBGPU_DOOM_TEST_MEMORY_PRESSURE_MS") || "0"
++    );
++    if (memPressureMs > 0) {
++      window.setTimeout(() => {
++        if (!quitting) {
++          dump(
++            "[webgpu-doom-shell] Test hook dispatching memory-pressure " +
++              "(low-memory + heap-minimize + memory-pressure-stop)\n"
++          );
++          Services.obs.notifyObservers(null, "memory-pressure", "low-memory");
++          Services.obs.notifyObservers(null, "memory-pressure", "heap-minimize");
++          Services.obs.notifyObservers(null, "memory-pressure-stop", null);
++        }
++      }, memPressureMs);
++    }
 +  });
 +
 +  window.addEventListener("load", () => {
